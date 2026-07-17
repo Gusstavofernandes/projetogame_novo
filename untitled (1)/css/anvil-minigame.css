@@ -1,0 +1,1605 @@
+/* ==========================================================================
+   INTERFACES DA BIGORNA E TÊMPERA (IMMERSIVE NO-HUD MINIGAMES)
+   ========================================================================== */
+
+/* Remove estilo padrão do painel da bigorna para torná-lo um overlay fullscreen invisível */
+#panel-anvil.immersive {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    z-index: 210 !important;
+    pointer-events: auto !important;
+    cursor: none !important; /* Esconde o cursor do mouse original */
+    overflow: hidden;
+}
+
+#panel-anvil.immersive h2,
+#panel-anvil.immersive .tool-selection,
+#panel-anvil.immersive .panel-title {
+    display: none !important;
+}
+
+/* Foco extremo na bigorna: desfoca e escurece o restante da oficina */
+#scene.camera-zoom-anvil .layer:not(.center-stage) {
+    filter: blur(8px) brightness(0.4) saturate(0.5);
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), filter 1s ease-out, opacity 1s ease-out;
+}
+
+/* --------------------------------------------------------------------------
+   ESPADAS E PONTOS QUENTES
+   -------------------------------------------------------------------------- */
+
+/* Espada física interativa sobre a bigorna */
+.interactive-sword {
+    position: absolute;
+    width: 320px;
+    height: 60px;
+    background: #34373a;
+    background-image: 
+        repeating-linear-gradient(45deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 2px, transparent 2px, transparent 4px),
+        linear-gradient(0deg, #222528 0%, #4f5358 50%, #222528 100%);
+    box-shadow: inset 0 0 15px rgba(0,0,0,0.85);
+    filter: drop-shadow(0 0 25px rgba(255, 60, 0, 1));
+    z-index: 10;
+    transform-origin: center center;
+    transition: filter 0.5s ease;
+    transform: rotate(-1.5deg); /* Leve inclinação horizontal */
+}
+
+/* Efeito de deformação física por impacto na espada */
+.interactive-sword.sword-impact-wobble {
+    animation: swordWobble 0.22s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+}
+
+@keyframes swordWobble {
+    0% { transform: rotate(-1.5deg) scaleY(1); }
+    15% { transform: rotate(-1.5deg) scaleY(0.82) scaleX(1.05); } /* squash */
+    40% { transform: rotate(-1.5deg) scaleY(1.08) scaleX(0.97); } /* stretch */
+    70% { transform: rotate(-1.5deg) scaleY(0.96) scaleX(1.01); }
+    100% { transform: rotate(-1.5deg) scaleY(1) scaleX(1); }
+}
+
+/* O formato horizontal perfeito da espada usando clip-path */
+.sword-horizontal-shape {
+    clip-path: polygon(
+        0% 42%, 0% 58%, 
+        12% 58%, 12% 78%, 18% 78%, 18% 58%, 
+        88% 58%, 100% 50%, 88% 42%, 
+        18% 42%, 18% 22%, 12% 22%, 12% 42%
+    );
+}
+
+/* Camada avermelhada superaquecida que diminui de intensidade */
+.sword-heat-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 60% 50%, #ffffff 0%, #ff5500 45%, #900000 80%);
+    opacity: 1;
+    mix-blend-mode: screen;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+}
+
+/* Rebarba visual da espada bruta que diminui com acertos */
+.sword-rough-edges {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    width: calc(100% + 20px);
+    height: calc(100% + 20px);
+    background: radial-gradient(circle at 50% 50%, transparent 50%, rgba(255, 90, 0, 0.85) 65%, #ffcc00 95%);
+    clip-path: polygon(
+        8% 5%, 23% 6%, 28% 18%, 43% 10%, 48% 22%, 63% 12%, 68% 25%, 83% 14%, 94% 22%,
+        100% 50%,
+        94% 78%, 83% 86%, 68% 75%, 63% 88%, 48% 78%, 43% 90%, 28% 82%, 23% 94%, 8% 95%
+    );
+    opacity: 0.85;
+    mix-blend-mode: screen;
+    animation: edgeFlicker 0.15s infinite alternate ease-in-out;
+    pointer-events: none;
+    z-index: 9;
+}
+
+@keyframes edgeFlicker {
+    0% { opacity: 0.7; filter: brightness(0.9); }
+    100% { opacity: 1.0; filter: brightness(1.2); }
+}
+
+/* Pontos extremamente quentes (Alvos de batida) */
+.anvil-hotspot {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    background: radial-gradient(circle, #ffffff 0%, #ffcc00 35%, #ff2200 75%, transparent 100%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 15px #ff5500, 0 0 35px #ff1100;
+    pointer-events: none;
+    z-index: 15;
+    animation: hotspotPulse 0.35s infinite alternate ease-in-out;
+}
+
+@keyframes hotspotPulse {
+    0% { transform: translate(-50%, -50%) scale(0.85); filter: brightness(0.95); }
+    100% { transform: translate(-50%, -50%) scale(1.15); filter: brightness(1.4); }
+}
+
+/* --------------------------------------------------------------------------
+   MARTELO DE COMBATE / FORJA MEDIEVAL REALISTA (PBR-LIKE CSS)
+   -------------------------------------------------------------------------- */
+.custom-hammer-realistic {
+    position: absolute;
+    pointer-events: none;
+    z-index: 500;
+    width: 180px;
+    height: 250px;
+    /* Ponto de pivotamento da pegada no cabo: cerca de x=90px, y=220px */
+    transform-origin: 90px 220px;
+    will-change: transform;
+    filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.75)) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.5));
+}
+
+.hammer-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* Placa metálica de fixação entre cabeça e cabo */
+.hammer-connection-plate {
+    position: absolute;
+    top: 60px;
+    left: 81px;
+    width: 18px;
+    height: 40px;
+    background: linear-gradient(to right, #202226, #414751, #131416);
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 0 5px rgba(0,0,0,0.8);
+    z-index: 21;
+}
+
+/* Cabeça do Martelo Metálica, Alongada e Chanfrada */
+.hammer-head-realistic {
+    position: absolute;
+    top: 25px;
+    left: 40px;
+    width: 100px;
+    height: 55px;
+    z-index: 25;
+}
+
+/* Chanfros Superior e Inferior */
+.head-top-bevel {
+    position: absolute;
+    top: -4px;
+    left: 4px;
+    width: 92px;
+    height: 4px;
+    background: linear-gradient(to right, #1d1f22, #5a626d, #2f333a, #151618);
+    clip-path: polygon(0% 100%, 8% 0%, 92% 0%, 100% 100%);
+    opacity: 0.95;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.head-bottom-bevel {
+    position: absolute;
+    bottom: -4px;
+    left: 4px;
+    width: 92px;
+    height: 4px;
+    background: linear-gradient(to right, #111213, #222529, #1a1c1e, #0d0d0e);
+    clip-path: polygon(8% 100%, 0% 0%, 100% 0%, 92% 100%);
+    opacity: 0.95;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.6);
+}
+
+/* Corpo Principal de Metal Escurecido */
+.head-body-metal {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100px;
+    height: 55px;
+    background: linear-gradient(135deg, #1b1d20 0%, #2e333a 25%, #151618 60%, #0d0e10 100%);
+    border: 2.5px solid #3c424a;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.15), inset 0 -2px 6px rgba(0,0,0,0.8);
+}
+
+/* Marcas de uso, arranhões e desgaste manual */
+.metal-noise {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
+                      radial-gradient(rgba(0,0,0,0.5) 1px, transparent 1px);
+    background-size: 3px 3px, 4px 4px;
+    opacity: 0.35;
+}
+
+.metal-scratches {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255,255,255,0.04) 4px, rgba(255,255,255,0.04) 5px),
+                repeating-linear-gradient(-35deg, transparent, transparent 6px, rgba(0,0,0,0.2) 6px, rgba(0,0,0,0.2) 8px);
+    opacity: 0.6;
+}
+
+.use-marks {
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    width: 10px;
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+    filter: blur(1px);
+    box-shadow: 15px 12px 0 rgba(0,0,0,0.4), 45px 5px 0 rgba(255,255,255,0.05), 30px 22px 0 rgba(0,0,0,0.3);
+}
+
+/* Cantos queimados pelo fogo da fornalha */
+.burnt-corners {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top left, transparent 65%, rgba(0, 0, 0, 0.85) 90%),
+                radial-gradient(circle at bottom right, transparent 55%, rgba(18, 10, 5, 0.9) 85%);
+    pointer-events: none;
+}
+
+/* Gravação de martelos cruzados na lateral */
+.engraving-crossed-hammers {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 32px;
+    height: 32px;
+    opacity: 0.38;
+    color: #111213;
+    filter: drop-shadow(1px 1px 1px rgba(255,255,255,0.15)) drop-shadow(-1px -1px 1px rgba(0,0,0,0.8));
+}
+
+/* Reflexo quente vindo do calor da fornalha (Dynamic Furnace Light) */
+.furnace-glint {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at bottom right, rgba(255, 85, 0, 0.35) 0%, rgba(255, 40, 0, 0.08) 45%, transparent 75%);
+    mix-blend-mode: screen;
+    animation: furnaceGlowFlicker 2s infinite alternate ease-in-out;
+}
+
+@keyframes furnaceGlowFlicker {
+    0% { opacity: 0.75; }
+    50% { opacity: 1.0; }
+    100% { opacity: 0.85; }
+}
+
+/* Bochechas/Futas laterais polidas pelo uso intenso */
+.head-front-cheek {
+    position: absolute;
+    top: 4px;
+    right: -4px;
+    width: 6px;
+    height: 47px;
+    background: linear-gradient(to bottom, #434850, #9ba3b0, #363940);
+    border-radius: 1px 3px 3px 1px;
+    border-right: 1.5px solid #d4dae6;
+    box-shadow: 2px 0 5px rgba(255,255,255,0.15);
+}
+
+.head-back-cheek {
+    position: absolute;
+    top: 4px;
+    left: -4px;
+    width: 6px;
+    height: 47px;
+    background: linear-gradient(to bottom, #26292d, #494e57, #1e2024);
+    border-radius: 3px 1px 1px 3px;
+    border-left: 1px solid #555c66;
+}
+
+/* Anéis de reforço de metal no cabo */
+.hammer-collar-ring {
+    position: absolute;
+    left: 83px;
+    width: 14px;
+    height: 8px;
+    background: linear-gradient(to right, #1b1d20, #616975, #131415);
+    border-top: 1px solid rgba(255,255,255,0.2);
+    border-bottom: 1px solid rgba(0,0,0,0.5);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.6);
+    z-index: 22;
+}
+
+.hammer-collar-ring.ring-1 {
+    top: 79px;
+}
+
+.hammer-collar-ring.ring-2 {
+    top: 89px;
+}
+
+/* Cabo de madeira escura e robusta com grip de couro marrom */
+.hammer-handle-realistic {
+    position: absolute;
+    top: 96px;
+    left: 85px;
+    width: 10px;
+    height: 125px;
+    background: linear-gradient(to right, #2a1a0e, #472c19, #1c1109);
+    border-radius: 2px;
+    box-shadow: inset 1px 0 2px rgba(255,255,255,0.05), inset -1px 0 3px rgba(0,0,0,0.8);
+    z-index: 20;
+}
+
+/* Veios da madeira */
+.wood-grain-texture {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(to bottom, transparent, transparent 15px, rgba(0,0,0,0.2) 15px, rgba(0,0,0,0.2) 18px);
+    opacity: 0.45;
+}
+
+/* Grip de couro marrom enrolado */
+.leather-grip-wrap {
+    position: absolute;
+    top: 35px;
+    left: -2px;
+    width: 14px;
+    height: 75px;
+    background: linear-gradient(to right, #402414, #663e27, #26140a);
+    border-radius: 3px;
+    box-shadow: inset 0 0 4px rgba(0,0,0,0.8), 1px 3px 6px rgba(0,0,0,0.55);
+    overflow: hidden;
+}
+
+/* Tiras de couro diagonais */
+.grip-strap {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 14px;
+    background: linear-gradient(165deg, rgba(255,255,255,0.06) 0%, transparent 40%, rgba(0,0,0,0.55) 90%);
+    border-bottom: 1.5px solid #1a0f0a;
+    border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.grip-strap.strap-1 { top: 0; }
+.grip-strap.strap-2 { top: 14px; }
+.grip-strap.strap-3 { top: 28px; }
+.grip-strap.strap-4 { top: 42px; }
+.grip-strap.strap-5 { top: 56px; }
+
+/* Costura aparente do couro */
+.leather-stitches {
+    position: absolute;
+    top: 0;
+    left: 1px;
+    width: 2px;
+    height: 100%;
+    background-image: linear-gradient(to bottom, #d49a6a 2px, transparent 2px);
+    background-size: 2px 4px;
+    opacity: 0.7;
+    filter: drop-shadow(1px 0 1px rgba(0,0,0,0.8));
+}
+
+/* Desgastes, suor e uso acumulado */
+.sweat-wear-layer {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 20%, rgba(0,0,0,0.7) 90%);
+    mix-blend-mode: multiply;
+    opacity: 0.85;
+}
+
+/* Pommel Cap metálico na base do cabo */
+.hammer-pommel-cap {
+    position: absolute;
+    top: 220px;
+    left: 82px;
+    width: 16px;
+    height: 12px;
+    background: linear-gradient(to right, #17181a, #4e5561, #0c0d0e);
+    border-radius: 1px 1px 6px 6px;
+    border: 1px solid #33383f;
+    box-shadow: inset 0 2px 2px rgba(255,255,255,0.1), 0 3px 5px rgba(0,0,0,0.8);
+    z-index: 22;
+}
+
+/* --------------------------------------------------------------------------
+   DEFORMAÇÕES E MARCAS DE IMPACTO
+   -------------------------------------------------------------------------- */
+
+/* Marca de acerto perfeito (metal polido/uniforme) */
+.hit-success-mark {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    background: radial-gradient(circle, rgba(255, 230, 150, 0.95) 0%, rgba(200, 200, 200, 0.6) 40%, transparent 80%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 12;
+    animation: markSettle 1.5s forwards ease-out;
+}
+
+@keyframes markSettle {
+    0% { transform: translate(-50%, -50%) scale(1.6); filter: brightness(2); }
+    15% { transform: translate(-50%, -50%) scale(1); filter: brightness(1.5); }
+    100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.7; filter: brightness(1.1); }
+}
+
+/* Marca de erro/amassado (metal danificado) */
+.hit-miss-mark {
+    position: absolute;
+    width: 24px;
+    height: 20px;
+    background: radial-gradient(circle, #1a1b1d 30%, #e74c3c 70%, transparent 100%);
+    border-radius: 50%;
+    border: 2px solid #5c1108;
+    transform: translate(-50%, -50%) rotate(15deg);
+    box-shadow: inset 0 0 6px #000, 0 0 8px rgba(231, 76, 60, 0.4);
+    pointer-events: none;
+    z-index: 12;
+    animation: dentSettle 2s forwards ease-out;
+}
+
+@keyframes dentSettle {
+    0% { transform: translate(-50%, -50%) scale(1.4); }
+    10% { transform: translate(-50%, -50%) scale(1); }
+    100% { transform: translate(-50%, -50%) scale(0.95); filter: brightness(0.75); }
+}
+
+/* --------------------------------------------------------------------------
+   PARTÍCULAS DINÂMICAS DE BATIDA
+   -------------------------------------------------------------------------- */
+
+/* Faíscas locais do minigame */
+.game-spark {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ffea70;
+    box-shadow: 0 0 10px #ff7700, 0 0 20px #ff3300;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+/* Fumaça do minigame */
+.game-smoke {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background: rgba(120, 115, 110, 0.35);
+    filter: blur(5px);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 999;
+}
+
+/* Tremor de câmera customizado */
+.camera-shake {
+    animation: customShake 0.18s ease-in-out;
+}
+
+@keyframes customShake {
+    0% { transform: scale(2) translate(-5%, 5%); }
+    20% { transform: scale(2.03) translate(-5.4%, 4.7%); }
+    40% { transform: scale(1.97) translate(-4.6%, 5.3%); }
+    60% { transform: scale(2.01) translate(-5.2%, 4.9%); }
+    80% { transform: scale(1.99) translate(-4.8%, 5.1%); }
+    100% { transform: scale(2) translate(-5%, 5%); }
+}
+
+/* --------------------------------------------------------------------------
+   SISTEMA DE TÊMPERA AUTOMÁTICO (COOLING BARREL)
+   ========================================================================== */
+
+/* Overlay da Têmpera */
+.tempering-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 250;
+    background: transparent;
+    pointer-events: auto;
+    overflow: hidden;
+}
+
+/* Foco extremo no barril de têmpera */
+#scene.camera-zoom-cooling .layer:not(.main-stations) {
+    filter: blur(10px) brightness(0.3) saturate(0.3);
+    transition: filter 1s ease-out;
+}
+
+#scene.camera-zoom-cooling .main-stations .station:not(#station-cooling) {
+    filter: blur(10px) brightness(0.3);
+    transition: filter 1s ease-out;
+}
+
+/* Espada em resfriamento */
+.tempering-sword {
+    position: absolute;
+    width: 320px;
+    height: 60px;
+    z-index: 260;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 0 15px rgba(255, 60, 0, 0.7));
+    transition: transform 1.2s cubic-bezier(0.55, 0.055, 0.675, 0.19), filter 1.5s ease;
+}
+
+/* Placa de Vitória / Resultado Temático */
+.result-plaque-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 300;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+    backdrop-filter: blur(8px);
+}
+
+.result-plaque-container.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.result-plaque {
+    background: var(--color-leather-dark);
+    border: 4px solid var(--color-gold);
+    border-image: linear-gradient(to bottom, #d4af37, #aa7c11, #d4af37) 1;
+    padding: var(--spacing-xxl);
+    width: 90%;
+    max-width: 480px;
+    text-align: center;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.95), inset 0 0 30px rgba(0,0,0,0.8);
+    border-radius: 12px;
+    transform: translateY(30px) scale(0.9);
+    transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.result-plaque-container.visible .result-plaque {
+    transform: translateY(0) scale(1);
+}
+
+.plaque-title {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    color: var(--color-gold);
+    text-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+    margin-bottom: var(--spacing-sm);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+}
+
+.plaque-subtitle {
+    font-size: 14px;
+    color: #a1a8b3;
+    letter-spacing: 1px;
+    margin-bottom: var(--spacing-xl);
+    text-transform: uppercase;
+}
+
+.plaque-quality {
+    font-family: var(--font-serif);
+    font-size: 38px;
+    font-weight: bold;
+    text-shadow: 0 0 20px rgba(255,255,255,0.2);
+    margin-bottom: var(--spacing-md);
+    text-transform: uppercase;
+    animation: qualityPulse 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes qualityPulse {
+    0% { transform: scale(1.0); }
+    100% { transform: scale(1.05); }
+}
+
+.quality-perfeita { color: #f1c40f; text-shadow: 0 0 15px rgba(241, 196, 15, 0.8); }
+.quality-excelente { color: #2ecc71; text-shadow: 0 0 15px rgba(46, 204, 113, 0.8); }
+.quality-boa { color: #3498db; text-shadow: 0 0 15px rgba(52, 152, 219, 0.8); }
+.quality-comum { color: #bdc3c7; text-shadow: 0 0 15px rgba(189, 195, 199, 0.8); }
+.quality-ruim { color: #e67e22; text-shadow: 0 0 15px rgba(230, 126, 34, 0.8); }
+.quality-muitoruim { color: #e74c3c; text-shadow: 0 0 15px rgba(231, 76, 60, 0.8); }
+.quality-pessima { color: #95a5a6; text-shadow: 0 0 15px rgba(149, 165, 166, 0.8); }
+.quality-inutilizavel { color: #7f8c8d; text-shadow: 0 0 10px rgba(127, 140, 141, 0.8); }
+
+.plaque-desc {
+    font-size: 15px;
+    color: #e0e6ed;
+    line-height: 1.6;
+    margin-bottom: var(--spacing-xxl);
+    padding: 0 var(--spacing-md);
+}
+
+.plaque-btn {
+    background: linear-gradient(to bottom, #d4af37, #aa7c11);
+    color: #111;
+    font-weight: bold;
+    border: none;
+    padding: 14px 28px;
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+    transition: all 0.2s;
+    font-family: var(--font-sans);
+}
+
+.plaque-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 25px rgba(212, 175, 55, 0.4);
+    filter: brightness(1.1);
+}
+
+.plaque-btn:active {
+    transform: translateY(1px);
+}
+
+/* ==========================================================================
+   BIGORNA CINEMATOGRÁFICA MEDIEVAL ULTRA-DETALHADA (Visual AAA Redesign)
+   ========================================================================== */
+
+/* Movimentação suave da câmera aproximando da bigorna da oficina */
+#scene .layer {
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), filter 1s ease-out, opacity 1s ease-out;
+    transform-origin: 55% 85%;
+}
+
+#scene.camera-zoom-anvil .layer {
+    /* No individual scaling; camera (#scene) handles zoom exclusively */
+}
+
+#scene.camera-zoom-anvil #station-anvil {
+    z-index: 205; /* Fica acima da camada de desfoque, interagindo com o minigame */
+}
+
+/* Contêiner principal da bigorna cinematográfica no painel interativo */
+.cinematic-anvil-container {
+    position: absolute;
+    width: 560px;
+    height: 440px;
+    pointer-events: none;
+    z-index: 10; /* Fica logo abaixo da espada interativa (que tem z-index maior) */
+    transform-origin: bottom center;
+    will-change: transform;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+}
+
+/* Sombra profunda de oclusão de contato no chão para simular peso colossal */
+.anvil-floor-shadow {
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 380px;
+    height: 45px;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.65) 40%, rgba(0, 0, 0, 0.25) 75%, transparent 100%);
+    z-index: 1;
+    filter: blur(2.5px);
+}
+
+/* Placa de base rústica de aço aparafusada na madeira (Base de reforço mecânico) */
+.anvil-base-plate {
+    position: absolute;
+    bottom: 180px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 276px;
+    height: 14px;
+    background: linear-gradient(to right, #090a0c, #191c20 25%, #2a2f37 50%, #15171a 80%, #060708);
+    border-top: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 2px solid #000;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.7), inset 0 1px 1px rgba(255,255,255,0.05);
+    z-index: 4;
+    border-radius: 2px;
+}
+
+.base-bolts {
+    position: absolute;
+    inset: 0;
+}
+
+.base-bolts .bolt {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    background: radial-gradient(circle at 35% 35%, #5a6270, #0c0d10);
+    border-radius: 2px;
+    box-shadow: 1px 1.5px 2px rgba(0,0,0,0.85);
+}
+
+.base-bolts .b1 { left: 18px; top: 1px; }
+.base-bolts .b2 { left: 62px; top: 1px; }
+.base-bolts .b3 { right: 62px; top: 1px; }
+.base-bolts .b4 { right: 18px; top: 1px; }
+
+/* 1. Wood Stump Base (Tora de Carvalho Centenária com musgo, cinzas e ranhuras) */
+.anvil-stump-cinematic {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 250px;
+    height: 195px;
+    z-index: 2;
+    overflow: visible;
+}
+
+/* Corte Superior da Tora (Topo de madeira serrada com anéis de crescimento concêntricos) */
+.stump-wood-cut-top {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 242px;
+    height: 34px;
+    background: radial-gradient(ellipse at center, #351f11 0%, #20130a 45%, #100a06 80%, #040201 100%);
+    border-radius: 50%;
+    border: 3.5px solid #090503;
+    z-index: 3;
+    box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.85);
+}
+
+/* Corpo da Tora de Madeira (Fibras verticais profundas, imperfeições, fendas) */
+.stump-wood-grain {
+    position: absolute;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 236px;
+    height: 180px;
+    background: linear-gradient(to right, 
+        #0d0805 0%, 
+        #1e1109 15%, 
+        #301c0f 35%, 
+        #150d07 50%, 
+        #361f11 65%, 
+        #1c1009 85%, 
+        #080503 100%
+    );
+    border-radius: 0 0 16px 16px;
+    border-left: 5px solid #0b0704;
+    border-right: 5px solid #070403;
+    box-shadow: 
+        inset 18px 0 25px rgba(0,0,0,0.95), 
+        inset -18px 0 25px rgba(0,0,0,0.95),
+        inset 0 -15px 30px rgba(0,0,0,0.95);
+    z-index: 2;
+}
+
+/* Fendas e rachaduras escuras na madeira */
+.stump-cracks {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, 
+        transparent 45px, 
+        #050302 45px, 
+        #050302 48px, 
+        transparent 48px, 
+        transparent 165px, 
+        #050302 165px, 
+        #050302 167px, 
+        transparent 167px
+    );
+    opacity: 0.8;
+    z-index: 3;
+    pointer-events: none;
+}
+
+/* Detalhes de musgo, fuligem e cinzas acumuladas na base */
+.stump-vines-moss {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 50px;
+    background: linear-gradient(to top, rgba(14, 23, 11, 0.55) 0%, rgba(18, 18, 20, 0.7) 45%, transparent 100%);
+    border-radius: 0 0 16px 16px;
+    z-index: 4;
+}
+
+/* Cintas de Reforço de Ferro (Metal Brackets medievais) */
+.stump-metal-brackets {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.bracket-strap {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 239px;
+    height: 16px;
+    background: linear-gradient(to right, 
+        #0e1011 0%, 
+        #25292f 25%, 
+        #424954 50%, 
+        #1b1d20 75%, 
+        #070809 100%
+    );
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 2px solid #000;
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5);
+}
+
+.strap-top {
+    top: 40px;
+    width: 237px;
+}
+
+.strap-bottom {
+    bottom: 35px;
+    width: 234px;
+}
+
+/* Rebites de Ferro das cintas */
+.bracket-strap .rivet {
+    position: absolute;
+    top: 2.5px;
+    width: 8px;
+    height: 8px;
+    background: radial-gradient(circle at 35% 35%, #768192, #14171b);
+    border-radius: 50%;
+    box-shadow: 1px 1.5px 2px rgba(0, 0, 0, 0.9);
+}
+
+.bracket-strap .r1 { left: 32px; }
+.bracket-strap .r2 { left: 82px; }
+.bracket-strap .r3 { left: 148px; }
+.bracket-strap .r4 { left: 198px; }
+
+/* Corrente pesada de ancoragem medieval */
+.stump-chains-wrap {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 240px;
+    height: 60px;
+    z-index: 6;
+    opacity: 0.9;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.85));
+}
+
+.chain-svg {
+    width: 100%;
+    height: 100%;
+}
+
+
+/* 2. O CORPO DE METAL TRIDIMENSIONAL DA BIGORNA (Cinza grafite pesado, rústico) */
+.anvil-metal-cinematic {
+    position: absolute;
+    bottom: 184px; /* Senta perfeitamente em cima da base de madeira */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 490px;
+    height: 255px;
+    z-index: 5;
+    overflow: visible;
+}
+
+/* 1) Chifre Frontal (Formato cônico realista, inclinado para cima, ponta arredondada e polida) */
+.anvil-horn-cinematic-new {
+    position: absolute;
+    top: 0;
+    left: 18px;
+    width: 135px;
+    height: 55px;
+    z-index: 9;
+    clip-path: polygon(100% 0%, 100% 100%, 25% 72%, 6% 52%, 0% 41%, 6% 30%, 25% 15%);
+    background: linear-gradient(to bottom,
+        #111215 0%,
+        #2a2e37 25%,
+        #464e5c 45%,
+        #191b1f 75%,
+        #070809 100%
+    );
+    box-shadow: inset 8px 0 15px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.12);
+}
+
+.horn-iron-surface {
+    position: absolute;
+    inset: 0;
+    background-image: 
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.035) 1px, transparent 1.5px),
+        repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(0,0,0,0.15) 4px, rgba(0,0,0,0.15) 5px);
+    background-size: 10px 10px, 100% 100%;
+    opacity: 0.8;
+    pointer-events: none;
+}
+
+.horn-polished-tip {
+    position: absolute;
+    top: 20px;
+    left: 0;
+    width: 14px;
+    height: 15px;
+    background: radial-gradient(circle at 70% 50%, rgba(255, 255, 255, 0.45) 0%, rgba(130, 140, 155, 0.15) 60%, transparent 100%);
+    z-index: 10;
+    pointer-events: none;
+    mix-blend-mode: screen;
+}
+
+.horn-scratches {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(-35deg, transparent, transparent 12px, rgba(255, 255, 255, 0.06) 12px, rgba(255, 255, 255, 0.06) 13px);
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.horn-burn-marks {
+    position: absolute;
+    top: 12px;
+    left: 4px;
+    width: 38px;
+    height: 32px;
+    background: radial-gradient(ellipse at center, rgba(8, 8, 10, 0.85) 0%, rgba(15, 10, 8, 0.4) 50%, transparent 100%);
+    pointer-events: none;
+}
+
+.horn-bevel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.16);
+    clip-path: polygon(100% 100%, 25% 60%, 0% 38%, 25% 20%);
+    pointer-events: none;
+}
+
+.horn-glow-reflection {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 75, 0, 0.55) 0%, rgba(255, 140, 0, 0.1) 60%, transparent 100%);
+    mix-blend-mode: color-dodge;
+    animation: anvilForgeFlicker 2.2s infinite alternate ease-in-out;
+    pointer-events: none;
+}
+
+
+/* 5) Cauda Traseira (Retangular, com furos e bordas ligeiramente gastas) */
+.anvil-tail-cinematic-new {
+    position: absolute;
+    top: 0;
+    right: 18px;
+    width: 115px;
+    height: 55px;
+    z-index: 9;
+    clip-path: polygon(0% 0%, 100% 0%, 90% 75%, 0% 100%);
+    background: linear-gradient(to bottom,
+        #0f1012 0%,
+        #1e2127 25%,
+        #343943 50%,
+        #15171a 80%,
+        #070809 100%
+    );
+    box-shadow: inset -5px 0 10px rgba(0, 0, 0, 0.65), inset 0 2px 4px rgba(255, 255, 255, 0.1);
+}
+
+.tail-iron-surface {
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(135deg, transparent, transparent 5px, rgba(0,0,0,0.15) 5px, rgba(0,0,0,0.15) 6px);
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.tail-bevel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.15);
+    pointer-events: none;
+}
+
+.tail-worn-edges {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 95% 45%, rgba(130, 80, 40, 0.2) 0%, transparent 40%);
+    pointer-events: none;
+}
+
+/* Furos de Ferramenta da Cauda */
+.hardy-hole-cinematic {
+    position: absolute;
+    top: 6px;
+    right: 30px;
+    width: 14px;
+    height: 14px;
+    background: #040506;
+    border-radius: 1px;
+    box-shadow: inset 1px 1px 3px rgba(0,0,0,0.95);
+    border-bottom: 1.5px solid rgba(255,255,255,0.15);
+    border-right: 1.5px solid rgba(255,255,255,0.15);
+    z-index: 13;
+}
+
+.hardy-hole-depth {
+    position: absolute;
+    inset: 2px;
+    background: linear-gradient(135deg, #010102, #07080a);
+}
+
+.pritchel-hole-cinematic {
+    position: absolute;
+    top: 8px;
+    right: 62px;
+    width: 10px;
+    height: 10px;
+    background: #040506;
+    border-radius: 50%;
+    box-shadow: inset 1px 1px 3px rgba(0,0,0,0.95);
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    z-index: 13;
+}
+
+.pritchel-hole-depth {
+    position: absolute;
+    inset: 1.5px;
+    background: #010101;
+    border-radius: 50%;
+}
+
+
+/* 3) Corpo Central (Curvas suaves, cintura afunilada, base e topo robustos) */
+.anvil-core-cinematic-new {
+    position: absolute;
+    bottom: 50px;
+    left: 145px;
+    width: 200px;
+    height: 175px;
+    z-index: 10;
+    clip-path: polygon(14% 0%, 86% 0%, 100% 100%, 0% 100%);
+    background: linear-gradient(to right,
+        #0d0e10 0%,
+        #191b1f 18%,
+        #272a31 50%,
+        #15171a 82%,
+        #08090a 100%
+    );
+    box-shadow: 
+        inset 14px 0 25px rgba(0,0,0,0.7), 
+        inset -14px 0 25px rgba(0,0,0,0.7),
+        inset 0 -20px 30px rgba(0,0,0,0.85);
+}
+
+.core-iron-surface {
+    position: absolute;
+    inset: 0;
+    background-image: 
+        radial-gradient(circle at 45% 45%, rgba(255,255,255,0.02) 1px, transparent 2px),
+        repeating-linear-gradient(20deg, transparent, transparent 8px, rgba(0,0,0,0.18) 8px, rgba(0,0,0,0.18) 9px);
+    background-size: 12px 12px, 100% 100%;
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+.core-left-curve {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 55px;
+    background: linear-gradient(to right, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.2) 60%, transparent 100%);
+    pointer-events: none;
+}
+
+.core-right-curve {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 55px;
+    background: linear-gradient(to left, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 60%, transparent 100%);
+    pointer-events: none;
+}
+
+.core-shadow-occlusion {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 40px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.4) 50%, transparent 100%);
+    pointer-events: none;
+}
+
+/* Medalhão Rúnico e Serial no Corpo da Bigorna */
+.anvil-medallion-cinematic {
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 72px;
+    height: 72px;
+    z-index: 15;
+}
+
+.medallion-rim {
+    position: absolute;
+    inset: 0;
+    border: 3.5px solid #1c1f24;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2b3038, #0e1012);
+    box-shadow: inset 1px 1px 2px rgba(255,255,255,0.2), 1.5px 2px 3px rgba(0,0,0,0.9);
+}
+
+.medallion-inner {
+    position: absolute;
+    inset: 5.5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #1d2127, #08090a);
+    border: 1.5px solid #050608;
+    box-shadow: inset 2px 2px 4px rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.crossed-hammers-art {
+    width: 38px;
+    height: 38px;
+    color: #08090a;
+    opacity: 0.95;
+    filter: drop-shadow(1px 1px 0px rgba(255,255,255,0.06)) drop-shadow(-1px -1px 1px rgba(0,0,0,0.9));
+}
+
+.anvil-serial-stamp {
+    position: absolute;
+    bottom: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: bold;
+    color: #07080a;
+    text-shadow: 1px 1px 0px rgba(255,255,255,0.08), -1px -1px 1px rgba(0,0,0,0.95);
+    letter-spacing: 2.5px;
+    opacity: 0.85;
+    width: max-content;
+}
+
+/* Marcas e resíduos no metal do corpo */
+.core-metal-scars {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(55deg, transparent, transparent 35px, rgba(0,0,0,0.3) 35px, rgba(0,0,0,0.3) 37px);
+    opacity: 0.45;
+}
+
+.core-heat-marks {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 10%, rgba(0,0,0,0.8) 0%, rgba(20, 15, 10, 0.3) 45%, transparent 80%);
+    opacity: 0.8;
+    pointer-events: none;
+}
+
+.core-rust-spots {
+    position: absolute;
+    inset: 0;
+    background: 
+        radial-gradient(circle at 85% 65%, rgba(130, 65, 15, 0.22) 0%, transparent 35%),
+        radial-gradient(circle at 12% 80%, rgba(110, 75, 15, 0.18) 0%, transparent 40%);
+    pointer-events: none;
+}
+
+
+/* 4) Base Pesada / Sapata (Com pés de apoio amplos e reforços metálicos) */
+.anvil-feet-cinematic-new {
+    position: absolute;
+    bottom: 0;
+    left: 95px;
+    width: 300px;
+    height: 55px;
+    z-index: 8;
+    clip-path: polygon(15% 0%, 85% 0%, 100% 100%, 0% 100%);
+    background: linear-gradient(to right,
+        #0a0b0d 0%,
+        #1e2127 25%,
+        #323844 50%,
+        #18191c 75%,
+        #060708 100%
+    );
+    box-shadow: 
+        inset 0 3px 5px rgba(255,255,255,0.06),
+        inset 15px 0 20px rgba(0,0,0,0.7),
+        inset -15px 0 20px rgba(0,0,0,0.7),
+        0 3px 6px rgba(0,0,0,0.65);
+}
+
+.feet-bevel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.1);
+    pointer-events: none;
+}
+
+.feet-reinforcement-plates {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+}
+
+.ref-plate {
+    position: absolute;
+    bottom: 4px;
+    width: 34px;
+    height: 18px;
+    background: linear-gradient(to bottom, #252a32, #0d0e10);
+    border: 1.5px solid #090a0c;
+    border-top-color: #3b424f;
+    border-radius: 3px;
+    box-shadow: 1px 1.5px 3px rgba(0,0,0,0.8), inset 0 1px 1px rgba(255,255,255,0.1);
+}
+
+.ref-plate.p1 { left: 55px; }
+.ref-plate.p2 { right: 55px; }
+
+
+/* 2) Face Superior (Espessa, lisa, polida, com marcas sutis de uso e marcas de marteladas) */
+.anvil-top-face-cinematic-new {
+    position: absolute;
+    top: 0;
+    left: 135px;
+    width: 220px;
+    height: 25px;
+    z-index: 12;
+    background: linear-gradient(to right,
+        #24282f 0%,
+        #464f5c 15%,
+        #929dae 40%,
+        #b0bccf 50%,
+        #565e6b 75%,
+        #2a2e36 100%
+    );
+    border-radius: 2px 2px 0 0;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.45);
+    border-bottom: 2px solid #090a0b;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5), inset 0 1px 3px rgba(255,255,255,0.25);
+}
+
+.polished-steel-plate {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, 
+        rgba(255,255,255,0.08) 0%, 
+        rgba(255,255,255,0.22) 35%, 
+        rgba(255,255,255,0) 50%, 
+        rgba(0,0,0,0.2) 80%
+    );
+    pointer-events: none;
+}
+
+.face-wear-lines {
+    position: absolute;
+    inset: 0;
+    background: 
+        repeating-linear-gradient(75deg, transparent, transparent 4px, rgba(255,255,255,0.07) 4px, rgba(255,255,255,0.07) 5px),
+        repeating-linear-gradient(-35deg, transparent, transparent 6px, rgba(0,0,0,0.18) 6px, rgba(0,0,0,0.18) 7px);
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+.face-hammer-scars {
+    position: absolute;
+    top: 5px;
+    left: 35px;
+    width: 4px;
+    height: 3px;
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 50%;
+    box-shadow: 
+        20px 4px 0 rgba(0,0,0,0.35), 
+        75px -1px 0 rgba(0,0,0,0.5), 
+        105px 2px 0 rgba(255,255,255,0.12), 
+        140px 5px 0 rgba(0,0,0,0.4), 
+        14px 6px 0 rgba(0,0,0,0.4), 
+        55px 3px 0 rgba(255,255,255,0.15);
+    pointer-events: none;
+}
+
+.face-bevel-front {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.22);
+    pointer-events: none;
+    border-bottom: 1px solid #000;
+}
+
+
+/* ==========================================================================
+   ILUMINAÇÃO E SOMBREAMENTO DINÂMICO REALISTA (PBR GLOWS)
+   ========================================================================== */
+
+/* Brilho Quente da Fornalha de Forja (Reflexo constante no chifre esquerdo) */
+.anvil-forge-glow-reflection {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 70px;
+    background: linear-gradient(to right, rgba(255, 65, 0, 0.42) 0%, rgba(255, 120, 0, 0.16) 50%, transparent 100%);
+    mix-blend-mode: color-dodge;
+    animation: anvilForgeFlicker 2.4s infinite alternate ease-in-out;
+    pointer-events: none;
+}
+
+@keyframes anvilForgeFlicker {
+    0% { opacity: 0.55; filter: brightness(0.85); }
+    30% { opacity: 0.8; filter: brightness(1.1); }
+    70% { opacity: 0.65; filter: brightness(0.9); }
+    100% { opacity: 0.9; filter: brightness(1.2); }
+}
+
+/* Brilho Térmico Dinâmico da Espada Quente na Face Polida (Intensidade vinculada ao calor) */
+.anvil-sword-heat-glow-reflection {
+    position: absolute;
+    top: -1px;
+    left: 30px;
+    width: 160px;
+    height: 100%;
+    background: radial-gradient(ellipse at center, rgba(255, 80, 0, 0.95) 0%, rgba(255, 130, 0, 0.45) 45%, rgba(255, 40, 0, 0.12) 75%, transparent 100%);
+    mix-blend-mode: color-dodge;
+    opacity: 0; /* Atualizado dinamicamente via JS */
+    pointer-events: none;
+    transition: opacity 0.12s ease-out;
+    filter: blur(2px);
+}
+
+
+/* ==========================================================================
+   MICRO-VIBRAÇÕES, PARTICULAS E ONDAS DE CALOR (SHIMMER)
+   ========================================================================== */
+
+/* Tremor vertical sutil no momento de bater na bigorna */
+.anvil-impact-vibrate {
+    animation: anvilVibrate 0.15s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes anvilVibrate {
+    0% { transform: scale(1); }
+    15% { transform: translateY(2.5px) scaleY(0.99) rotate(-0.05deg); }
+    30% { transform: translateY(-1.2px) scaleY(1.005) rotate(0.05deg); }
+    45% { transform: translateY(0.6px) scaleY(0.998) rotate(-0.02deg); }
+    60% { transform: translateY(-0.3px) scaleY(1.001) rotate(0.01deg); }
+    80% { transform: translateY(0.1px) scaleY(1) rotate(-0.005deg); }
+    100% { transform: translateY(0) scale(1); }
+}
+
+/* Partículas de Poeira de Carvão e Cinzas voando no impacto */
+.game-coal-dust {
+    position: absolute;
+    border-radius: 1.5px;
+    pointer-events: none;
+    z-index: 1000;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    will-change: transform, opacity;
+}
+
+/* Poeira de Carvão e Cinzas Suspensa em Repouso */
+.anvil-idle-particles-container {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 15;
+}
+
+.ash-particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #232528;
+    border-radius: 50%;
+    opacity: 0;
+    box-shadow: 0 0 2px rgba(255, 80, 0, 0.25);
+}
+
+.ash-particle.ap1 { left: 160px; bottom: 10px; animation: riseAsh 8s infinite linear 0s; }
+.ash-particle.ap2 { left: 240px; bottom: 10px; animation: riseAsh 6s infinite linear 1.5s; width: 2px; height: 2px; }
+.ash-particle.ap3 { left: 320px; bottom: 10px; animation: riseAsh 7s infinite linear 3s; width: 4px; height: 4px; background: #151618; }
+.ash-particle.ap4 { left: 180px; bottom: 20px; animation: riseAsh 9s infinite linear 1s; width: 2.5px; height: 2.5px; }
+.ash-particle.ap5 { left: 280px; bottom: 15px; animation: riseAsh 5.5s infinite linear 4.5s; width: 3px; height: 3px; }
+.ash-particle.ap6 { left: 350px; bottom: 25px; animation: riseAsh 8s infinite linear 2.5s; width: 2px; height: 2px; }
+
+@keyframes riseAsh {
+    0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+    10% { opacity: 0.65; }
+    50% { transform: translateY(-160px) translateX(-18px) scale(0.8); opacity: 0.5; }
+    85% { opacity: 0.1; }
+    100% { transform: translateY(-280px) translateX(-32px) scale(0.5); opacity: 0; }
+}
+
+/* Ondas de calor (Heat Shimmer Waves) sobre a face superior quente */
+.anvil-heat-shimmer-container {
+    position: absolute;
+    top: -15px;
+    left: 145px;
+    width: 200px;
+    height: 20px;
+    pointer-events: none;
+    z-index: 14;
+    opacity: 0;
+    transition: opacity 0.15s ease-out;
+}
+
+.shimmer-wave {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 120, 0, 0.12);
+    filter: blur(4px);
+    border-radius: 50%;
+    animation: heatShimmerWave 1.8s infinite ease-in-out;
+}
+
+.shimmer-wave.sw1 { animation-delay: 0s; }
+.shimmer-wave.sw2 { animation-delay: 0.6s; height: 12px; opacity: 0.7; }
+.shimmer-wave.sw3 { animation-delay: 1.2s; height: 16px; opacity: 0.4; }
+
+@keyframes heatShimmerWave {
+    0% { transform: translateY(0) scaleY(1) scaleX(1); opacity: 0; }
+    50% { transform: translateY(-15px) scaleY(1.4) scaleX(1.15); opacity: 0.75; filter: blur(6px); }
+    100% { transform: translateY(-30px) scaleY(0.8) scaleX(1.3); opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   INTEGRAÇÃO E TRANSIÇÃO DA BIGORNA (FORGE LEGEND)
+   -------------------------------------------------------------------------- */
+
+#station-anvil.casting-hidden {
+    display: none !important;
+}
+
+#station-anvil.casting-fade-in {
+    animation: anvilFadeIn 0.5s ease-out forwards;
+}
+
+@keyframes anvilFadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+.cinematic-anvil-container.minigame-entrance {
+    animation: anvilEntrance 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes anvilEntrance {
+    from {
+        opacity: 0;
+        transform: scale(0.65) translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(0.65) translateY(0);
+    }
+}
+
+.interactive-sword.minigame-entrance {
+    animation: swordEntrance 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes swordEntrance {
+    from {
+        opacity: 0;
+        transform: rotate(-1.5deg) translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: rotate(-1.5deg) translateY(0);
+    }
+}
+
+.minigame-entrance {
+    animation: minigameEntrance 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes minigameEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* HUD do Contador de Batidas do Minigame */
+.hammer-counter-hud {
+    position: absolute;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(18, 14, 11, 0.9);
+    border: 2px solid #c5a880;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(0, 0, 0, 0.6);
+    padding: 12px 28px;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    font-family: var(--font-sans);
+    pointer-events: none;
+    text-align: center;
+    letter-spacing: 0.5px;
+}
+
+.hammer-counter-hud .hud-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #a4917a;
+    font-weight: 700;
+    margin-bottom: 4px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.hammer-counter-hud .hud-value {
+    font-family: var(--font-mono);
+    font-size: 36px;
+    font-weight: 900;
+    color: #f3f4f6;
+    line-height: 1;
+    text-shadow: 0 0 10px rgba(197, 168, 128, 0.3);
+}
+
+.hammer-counter-hud .hud-value.pop-anim {
+    animation: counterPop 0.25s ease-out;
+}
+
+@keyframes counterPop {
+    0% { transform: scale(1); color: #f59e0b; }
+    50% { transform: scale(1.25); color: #f59e0b; }
+    100% { transform: scale(1); color: #f3f4f6; }
+}
+

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forge Legend - Blacksmith Game</title>
+    <link rel="stylesheet" href="/css/variables.css">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/environment.css">
+    <link rel="stylesheet" href="/css/stations.css">
+    <link rel="stylesheet" href="/css/furnace-cinematic.css">
+    <link rel="stylesheet" href="/css/particles.css">
+    <link rel="stylesheet" href="/css/ui.css">
+    <link rel="stylesheet" href="/css/overlays.css">
+    <link rel="stylesheet" href="/css/forge-menu.css">
+    <link rel="stylesheet" href="/css/casting.css">
+    <link rel="stylesheet" href="/css/anvil-minigame.css">
+</head>
+<body>
+    <div id="game-container">
+        
+        <!-- MAIN WORKSHOP SCENE -->
+        <main id="scene">
+            <!-- Camada 0: Parede e Chão -->
+            <div class="layer walls">
+                <div class="stone-texture"></div>
+                <div class="window-light" id="window-1"></div>
+                <div class="window-light" id="window-2"></div>
+            </div>
+            <div class="layer floor">
+                <div class="wood-planks"></div>
+                <div class="shadow-overlay"></div>
+            </div>
+
+            <!-- Camada 1: Estrutura (Vigas e Pilares) -->
+            <div class="layer architecture">
+                <div class="beam horizontal-top"></div>
+                <div class="pillar left"></div>
+                <div class="pillar right"></div>
+            </div>
+
+            <!-- Camada 2: Mobília do Fundo e Decoração -->
+            <div class="layer background-props">
+                <!-- Estantes -->
+                <div class="station shelves" id="station-storage">
+                    <div class="shelf-tier">
+                        <div class="prop ingot copper"></div>
+                        <div class="prop ingot copper"></div>
+                        <div class="prop ingot iron"></div>
+                    </div>
+                    <div class="shelf-tier">
+                        <div class="prop weapon sword-basic"></div>
+                        <div class="prop weapon dagger"></div>
+                    </div>
+                    <div class="shelf-tier">
+                        <div class="prop box wood"></div>
+                        <div class="prop coalsack"></div>
+                    </div>
+                </div>
+                
+                <!-- Área de Clientes -->
+                <div class="station client-area" id="station-client">
+                    <div class="bench-wood"></div>
+                    <div class="table-small">
+                        <div class="prop scroll"></div>
+                        <div class="prop candle">
+                            <div class="flame small"></div>
+                        </div>
+                    </div>
+                    <div class="rug-worn"></div>
+                </div>
+
+                <!-- Decorações de Parede -->
+                <div class="prop shield-decor"></div>
+                <div class="prop chain hanging-1"></div>
+                <div class="prop chain hanging-2"></div>
+                
+                <!-- Porta de Saída -->
+                <div class="station door-exit" id="station-door" data-tooltip-title="Porta da Oficina" data-tooltip-desc="Sair para a vila ou mercado">
+                    <div class="door-frame"></div>
+                    <div class="door-wood">
+                        <div class="door-handle"></div>
+                        <div class="door-window"></div>
+                    </div>
+                </div>
+                
+                <!-- Tochas -->
+                <div class="torch left">
+                    <div class="flame torch-fire"></div>
+                    <div class="glow-torch"></div>
+                </div>
+                <div class="torch right">
+                    <div class="flame torch-fire"></div>
+                    <div class="glow-torch"></div>
+                </div>
+            </div>
+
+            <!-- Camada 3: Estações Principais -->
+            <div class="layer main-stations">
+                
+                <!-- Fornalha Cinematográfica (O Coração Vivo da Oficina) -->
+                <div class="station forge-oven cinematic-furnace" id="station-forge" data-tooltip-title="Fornalha" data-tooltip-desc="Aquecer metais pesados (Clique para usar)">
+                    
+                    <!-- 23 - Sombra Geral -->
+                    <div class="forge-shadow-ground"></div>
+
+                    <!-- 22 - Chaminé (Traseira/Cima) -->
+                    <div class="forge-chimney-cinematic">
+                        <div class="chimney-shaft"></div>
+                        <div class="stone-c s-c1"></div>
+                        <div class="stone-c s-c2"></div>
+                        <div class="stone-c s-c3"></div>
+                        <div class="stone-c s-c4"></div>
+                        <div class="chimney-soot"></div>
+                    </div>
+
+                    <!-- 01 - Fundação -->
+                    <div class="forge-foundation">
+                        <div class="stone-f s-f1"></div>
+                        <div class="stone-f s-f2"></div>
+                        <div class="stone-f s-f3"></div>
+                        <div class="stone-f s-f4"></div>
+                        <div class="stone-f s-f5"></div>
+                        <div class="stone-f s-f6"></div>
+                        <div class="foundation-dirt"></div>
+                    </div>
+
+                    <!-- 02 - Base -->
+                    <div class="forge-base-cinematic">
+                        <div class="stone-b s-b1"></div>
+                        <div class="stone-b s-b2"></div>
+                        <div class="stone-b s-b3"></div>
+                        <div class="stone-b s-b4"></div>
+                        <div class="stone-b s-b5"></div>
+                    </div>
+
+                    <!-- 03 - Pedras inferiores e 04 - Pedras Laterais, 05 - Colunas Laterais -->
+                    <div class="forge-walls">
+                        <div class="wall-left">
+                            <div class="stone-w s-wl1"></div>
+                            <div class="stone-w s-wl2"></div>
+                            <div class="stone-w s-wl3"></div>
+                            <div class="stone-w s-wl4"></div>
+                            <div class="stone-w s-wl5"></div>
+                        </div>
+                        <div class="wall-right">
+                            <div class="stone-w s-wr1"></div>
+                            <div class="stone-w s-wr2"></div>
+                            <div class="stone-w s-wr3"></div>
+                            <div class="stone-w s-wr4"></div>
+                            <div class="stone-w s-wr5"></div>
+                        </div>
+                    </div>
+
+                    <!-- 08 - Interior, 09 - Piso interno, 10 - Parede interna -->
+                    <div class="forge-inner-chamber">
+                        <div class="inner-darkness"></div>
+                        <div class="inner-wall-back"></div>
+                        <div class="inner-floor"></div>
+
+                        <!-- 11 - Carvão (25 blocos) -->
+                        <div class="forge-coals">
+                            <!-- Gerado estaticamente para manter JS apenas para interações -->
+                            <div class="coal-block c1"></div><div class="coal-block c2"></div><div class="coal-block c3"></div>
+                            <div class="coal-block c4"></div><div class="coal-block c5"></div><div class="coal-block c6"></div>
+                            <div class="coal-block c7"></div><div class="coal-block c8"></div><div class="coal-block c9"></div>
+                            <div class="coal-block c10"></div><div class="coal-block c11"></div><div class="coal-block c12"></div>
+                            <div class="coal-block c13"></div><div class="coal-block c14"></div><div class="coal-block c15"></div>
+                            <div class="coal-block c16"></div><div class="coal-block c17"></div><div class="coal-block c18"></div>
+                            <div class="coal-block c19"></div><div class="coal-block c20"></div><div class="coal-block c21"></div>
+                            <div class="coal-block c22"></div><div class="coal-block c23"></div><div class="coal-block c24"></div>
+                            <div class="coal-block c25"></div>
+                        </div>
+
+                        <!-- 12 - Brasas -->
+                        <div class="forge-embers">
+                            <div class="ember e1"></div><div class="ember e2"></div><div class="ember e3"></div>
+                            <div class="ember e4"></div><div class="ember e5"></div><div class="ember e6"></div>
+                            <div class="ember e7"></div><div class="ember e8"></div><div class="ember e9"></div>
+                            <div class="ember e10"></div><div class="ember e11"></div><div class="ember e12"></div>
+                        </div>
+
+                        <!-- 13 - Chamas -->
+                        <div class="forge-fire-container">
+                            <!-- 3 Chamas Grandes -->
+                            <div class="flame flame-large fl1"></div>
+                            <div class="flame flame-large fl2"></div>
+                            <div class="flame flame-large fl3"></div>
+                            
+                            <!-- 5 Chamas Médias -->
+                            <div class="flame flame-medium fm1"></div>
+                            <div class="flame flame-medium fm2"></div>
+                            <div class="flame flame-medium fm3"></div>
+                            <div class="flame flame-medium fm4"></div>
+                            <div class="flame flame-medium fm5"></div>
+                            
+                            <!-- 8 Chamas Pequenas -->
+                            <div class="flame flame-small fs1"></div>
+                            <div class="flame flame-small fs2"></div>
+                            <div class="flame flame-small fs3"></div>
+                            <div class="flame flame-small fs4"></div>
+                            <div class="flame flame-small fs5"></div>
+                            <div class="flame flame-small fs6"></div>
+                            <div class="flame flame-small fs7"></div>
+                            <div class="flame flame-small fs8"></div>
+                        </div>
+
+                        <div id="forge-ingot-indicator" class="forge-ingot-indicator cinematic-ingot"></div>
+                        
+                        <!-- 14 - Luz interna refletindo no interior -->
+                        <div class="forge-inner-light"></div>
+                    </div>
+
+                    <!-- 06 - Moldura frontal e 07 - Arco da boca -->
+                    <div class="forge-mouth-arch">
+                        <div class="arch-stone a1"></div>
+                        <div class="arch-stone a2"></div>
+                        <div class="arch-stone a3"></div>
+                        <div class="arch-stone a4"></div>
+                        <div class="arch-stone a5"></div>
+                        <div class="arch-stone a6"></div>
+                        <div class="arch-stone a7"></div>
+                        <!-- 16 - Fuligem no arco -->
+                        <div class="forge-soot"></div>
+                    </div>
+
+                    <!-- 18 - Fumaça, 19 - Partículas, 20 - Faíscas, 21 - Ondas de calor -->
+                    <div class="forge-fx">
+                        <div class="heat-waves">
+                            <div class="heat-wave hw1"></div>
+                            <div class="heat-wave hw2"></div>
+                            <div class="heat-wave hw3"></div>
+                        </div>
+                        <div class="smoke-plumes">
+                            <div class="smoke-plume sp1"></div>
+                            <div class="smoke-plume sp2"></div>
+                            <div class="smoke-plume sp3"></div>
+                            <div class="smoke-plume sp4"></div>
+                        </div>
+                        <div id="forge-particles" class="sparks-container"></div>
+                    </div>
+
+                    <!-- 15 - Reflexo externo (Ambiente) -->
+                    <div class="forge-glow-light cinematic-glow"></div>
+                </div>
+
+                <!-- Bancada de Trabalho -->
+                <div class="station workbench" id="station-workbench" data-tooltip-title="Bancada de Projetos" data-tooltip-desc="Gerenciar inventário e receitas (Clique para abrir)">
+                    <div class="table-top">
+                        <div class="tool hammer-small"></div>
+                        <div class="tool tongs"></div>
+                        <div class="tool file"></div>
+                        <div class="prop nails"></div>
+                        <div class="prop knife"></div>
+                    </div>
+                    <div class="table-legs"></div>
+                </div>
+
+                <!-- Área de Resfriamento -->
+                <div class="station cooling-barrel" id="station-cooling" data-tooltip-title="Barril de Têmpera" data-tooltip-desc="Resfriar metal aquecido">
+                    <div class="barrel">
+                        <div class="water"></div>
+                    </div>
+                    <div class="puddle"></div>
+                    <div id="steam-particles"></div>
+                </div>
+            </div>
+
+            <!-- Camada 4: Centro da Oficina (Bigorna) -->
+            <div class="layer center-stage">
+                <div class="station anvil-station" id="station-anvil" data-tooltip-title="Bigorna" data-tooltip-desc="Moldar armas com o martelo (Clique para forjar)">
+                    <div class="cinematic-anvil-container">
+                        <!-- Sombra profunda de oclusão de contato no chão -->
+                        <div class="anvil-floor-shadow"></div>
+                        
+                        <!-- Placa de base rústica de aço aparafusada na madeira (Base de reforço) -->
+                        <div class="anvil-base-plate">
+                            <div class="base-bolts">
+                                <span class="bolt b1"></span>
+                                <span class="bolt b2"></span>
+                                <span class="bolt b3"></span>
+                                <span class="bolt b4"></span>
+                            </div>
+                            <div class="plate-weld-seams"></div>
+                        </div>
+                        
+                        <!-- Base de tora de madeira robusta (stump) com musgo e cinzas -->
+                        <div class="anvil-stump-cinematic">
+                            <div class="stump-wood-cut-top"></div>
+                            <div class="stump-wood-grain"></div>
+                            <div class="stump-cracks"></div>
+                            <div class="stump-vines-moss"></div>
+                            
+                            <!-- Cintas de ferro com rebites medievais -->
+                            <div class="stump-metal-brackets">
+                                <div class="bracket-strap strap-top">
+                                    <span class="rivet r1"></span>
+                                    <span class="rivet r2"></span>
+                                    <span class="rivet r3"></span>
+                                    <span class="rivet r4"></span>
+                                </div>
+                                <div class="bracket-strap strap-bottom">
+                                    <span class="rivet r1"></span>
+                                    <span class="rivet r2"></span>
+                                    <span class="rivet r3"></span>
+                                    <span class="rivet r4"></span>
+                                </div>
+                            </div>
+                            
+                            <!-- Corrente pesada enrolada de âncora medieval -->
+                            <div class="stump-chains-wrap">
+                                <svg class="chain-svg" viewBox="0 0 100 60" preserveAspectRatio="none">
+                                    <path d="M5,42 Q15,31 25,44 T45,40 T65,47 T85,37" fill="none" stroke="#121315" stroke-width="7" stroke-linecap="round" />
+                                    <path d="M5,42 Q15,31 25,44 T45,40 T65,47 T85,37" fill="none" stroke="#2c3035" stroke-width="3" stroke-linecap="round" />
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <!-- O CORPO DE METAL TRIDIMENSIONAL DA BIGORNA (Cinza grafite / carvão rústico) -->
+                        <div class="anvil-metal-cinematic">
+                            
+                            <!-- 1) Chifre Frontal (Formato cônico, inclinado para cima, ponta arredondada e polida) -->
+                            <div class="anvil-horn-cinematic-new">
+                                <div class="horn-iron-surface"></div>
+                                <div class="horn-polished-tip"></div>
+                                <div class="horn-scratches"></div>
+                                <div class="horn-burn-marks"></div>
+                                <div class="horn-bevel"></div>
+                                <div class="horn-glow-reflection"></div>
+                            </div>
+                            
+                            <!-- 5) Cauda Traseira Retangular com Hardy Hole quadrado e Pritchel Hole redondo -->
+                            <div class="anvil-tail-cinematic-new">
+                                <div class="tail-iron-surface"></div>
+                                <div class="tail-bevel"></div>
+                                <div class="tail-worn-edges"></div>
+                                <!-- Buraco Hardy (Quadrado) -->
+                                <div class="hardy-hole-cinematic">
+                                    <div class="hardy-hole-depth"></div>
+                                </div>
+                                <!-- Buraco Pritchel (Redondo) -->
+                                <div class="pritchel-hole-cinematic">
+                                    <div class="pritchel-hole-depth"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- 3) Corpo Central (Pilar estreito clássico rústico com curvas ultra-suaves) -->
+                            <div class="anvil-core-cinematic-new">
+                                <div class="core-iron-surface"></div>
+                                <div class="core-left-curve"></div>
+                                <div class="core-right-curve"></div>
+                                <div class="core-shadow-occlusion"></div>
+                                
+                                <!-- Medalhão central com dois martelos cruzados perfeitamente esculpidos -->
+                                <div class="anvil-medallion-cinematic">
+                                    <div class="medallion-rim"></div>
+                                    <div class="medallion-inner">
+                                        <div class="crossed-hammers-art">
+                                            <svg viewBox="0 0 64 64" fill="currentColor" style="width: 100%; height: 100%;">
+                                                <!-- Martelo Esquerdo -->
+                                                <g transform="rotate(-45 32 32)">
+                                                    <rect x="28" y="6" width="8" height="52" rx="2" fill="#090a0c" />
+                                                    <rect x="18" y="10" width="28" height="13" rx="3" fill="#090a0c" />
+                                                    <rect x="18" y="10" width="28" height="3" fill="#303542" />
+                                                </g>
+                                                <!-- Martelo Direito -->
+                                                <g transform="rotate(45 32 32)">
+                                                    <rect x="28" y="6" width="8" height="52" rx="2" fill="#090a0c" />
+                                                    <rect x="18" y="10" width="28" height="13" rx="3" fill="#090a0c" />
+                                                    <rect x="18" y="10" width="28" height="3" fill="#303542" />
+                                                </g>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <!-- Número de fabricação antigo gravado abaixo -->
+                                    <div class="anvil-serial-stamp">№ 176</div>
+                                </div>
+                                
+                                <div class="core-metal-scars"></div>
+                                <div class="core-heat-marks"></div>
+                                <div class="core-rust-spots"></div>
+                                <div class="core-ambient-dirt"></div>
+                            </div>
+                            
+                            <!-- 4) Base Pesada / Sapata com pés de apoio extremamente amplos e reforços -->
+                            <div class="anvil-feet-cinematic-new">
+                                <div class="feet-iron-surface"></div>
+                                <div class="feet-bevel"></div>
+                                <div class="feet-reinforcement-plates">
+                                    <span class="ref-plate p1"></span>
+                                    <span class="ref-plate p2"></span>
+                                </div>
+                            </div>
+                            
+                            <!-- 2) Face Superior (Espessa, plana, chanfrada, com centenas de pequenas marcas de impacto) -->
+                            <div class="anvil-top-face-cinematic-new">
+                                <div class="polished-steel-plate"></div>
+                                <div class="face-wear-lines"></div>
+                                <div class="face-hammer-scars"></div>
+                                <div class="face-bevel-front"></div>
+                                <!-- Reflexo dinâmico de iluminação da fornalha (esquerda) -->
+                                <div class="anvil-forge-glow-reflection"></div>
+                                <!-- Reflexo dinâmico do calor térmico da espada (centro) -->
+                                <div class="anvil-sword-heat-glow-reflection"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Poeira, carvão e cinzas rústicas suspensas em repouso -->
+                        <div class="anvil-idle-particles-container">
+                            <span class="ash-particle ap1"></span>
+                            <span class="ash-particle ap2"></span>
+                            <span class="ash-particle ap3"></span>
+                            <span class="ash-particle ap4"></span>
+                            <span class="ash-particle ap5"></span>
+                            <span class="ash-particle ap6"></span>
+                        </div>
+                        
+                        <!-- Ondas térmicas dinâmicas de calor (Distortion Shimmer) -->
+                        <div class="anvil-heat-shimmer-container">
+                            <div class="shimmer-wave sw1"></div>
+                            <div class="shimmer-wave sw2"></div>
+                            <div class="shimmer-wave sw3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Camada 5: Iluminação Global, Poeira e Sombras -->
+            <div class="layer atmosphere">
+                <div id="dust-particles"></div>
+                <div class="vignette-darkness"></div>
+            </div>
+        </main>
+
+        <!-- UI INTEGRADA (HUD) -->
+        <header id="hud" class="immersive-ui">
+            <div class="hud-panel leather-metal">
+                <div class="hud-item" data-tooltip-title="Ouro" data-tooltip-desc="Sua moeda atual para compras">
+                    <span class="icon resource-gold"></span>
+                    <span id="gold-display">0</span>
+                </div>
+            </div>
+            
+            <div class="hud-panel wood-carved center-panel">
+                <div class="hud-item date-time" data-tooltip-title="Calendário" data-tooltip-desc="Dia e horário atual">
+                    <span class="icon resource-calendar"></span>
+                    <span id="day-display">Dia 1 - Manhã</span>
+                </div>
+            </div>
+
+            <div class="hud-panel leather-metal right-panel">
+                <div class="hud-item" data-tooltip-title="Reputação" data-tooltip-desc="Experiência da Oficina">
+                    <span class="icon resource-rep"></span>
+                    <span id="rep-display">0</span>
+                </div>
+                <div class="hud-item" data-tooltip-title="Energia" data-tooltip-desc="Recuperada dormindo">
+                    <span class="icon resource-energy"></span>
+                    <div class="energy-bar-container">
+                        <div class="energy-bar-fill" id="energy-fill" style="width: 100%;"></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Camada de Menus Ocultos -->
+        <div id="ui-layer">
+            <div id="camera-overlay" class="hidden">
+                <button id="btn-back" class="ui-button return-btn">
+                    <span class="icon-back">⬅</span> Voltar à Oficina
+                </button>
+
+                <!-- Container base da fornalha para conteúdo dinâmico -->
+                <div id="panel-forge" class="hidden"></div>
+
+                <!-- Interface da Bigorna -->
+                <div id="panel-anvil" class="station-panel hidden">
+                    <h2 class="panel-title text-steel">Bigorna</h2>
+                    <div class="panel-content">
+                        <div class="anvil-minigame">
+                            <div class="hit-target"></div>
+                        </div>
+                        <div class="tool-selection">
+                            <button class="ui-button tool-btn active">Martelo Pesado</button>
+                            <button class="ui-button tool-btn">Martelo de Precisão</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interface da Bancada -->
+                <div id="panel-workbench" class="station-panel hidden">
+                    <h2 class="panel-title text-wood">Bancada e Projetos</h2>
+                    <div class="panel-content">
+                        <div class="inventory-grid">
+                            <!-- Slots de inventário preenchidos via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Global Tooltip -->
+            <div id="global-tooltip" class="tooltip hidden">
+                <span class="tooltip-title">Título</span>
+                <span class="tooltip-desc">Descrição</span>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,620 @@
+/* ==========================================================================
+   MENU DA FORNALHA (SELEÇÃO FÍSICA)
+   ========================================================================== */
+
+/* Remove limites padrões de painel genérico para o Board Artesanal */
+.station-panel.artisanal-board {
+    max-width: none;
+    padding: 40px 60px;
+    width: auto;
+    min-width: 500px;
+}
+
+.artisanal-board {
+    background: 
+        linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.6)),
+        repeating-linear-gradient(0deg, var(--color-wood-dark) 0, var(--color-wood-dark) 20px, var(--color-wood-black) 20px, var(--color-wood-black) 22px);
+    border: 8px solid var(--color-iron-dark);
+    border-radius: 8px;
+    box-shadow: 
+        inset 0 0 50px rgba(0,0,0,0.9),
+        0 30px 60px rgba(0,0,0,0.9);
+    position: absolute;
+    bottom: 5%;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    opacity: 0;
+    pointer-events: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    z-index: 600;
+}
+
+#camera-overlay:not(.hidden) .artisanal-board:not(.hidden) {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Rebites */
+.board-rivets {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: var(--color-iron-light);
+    border-radius: 50%;
+    box-shadow: inset -2px -2px 4px rgba(0,0,0,0.8), 2px 2px 4px rgba(0,0,0,0.5);
+}
+.board-rivets.top-left { top: 10px; left: 10px; }
+.board-rivets.top-right { top: 10px; right: 10px; }
+.board-rivets.bottom-left { bottom: 10px; left: 10px; }
+.board-rivets.bottom-right { bottom: 10px; right: 10px; }
+
+/* Conteúdo e Fases */
+.forge-menu-content {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.phase-container {
+    display: flex;
+    flex-direction: row;
+    gap: 80px;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s ease;
+}
+.phase-container.hidden {
+    display: none;
+}
+
+/* Brilho Central da Fornalha refletindo na mesa */
+.forge-fire-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 150px;
+    height: 150px;
+    background: radial-gradient(circle, rgba(249, 115, 22, 0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: firePulse 2s infinite alternate;
+}
+@keyframes firePulse {
+    0% { opacity: 0.8; transform: translate(-50%, -50%) scale(0.9); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+}
+
+/* Bases dos Slots (Madeira e Pedra) */
+.slot-base {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.wood-tray {
+    width: 140px;
+    height: 80px;
+    background: var(--color-wood-base);
+    border: 4px solid var(--color-wood-dark);
+    border-radius: 8px;
+    box-shadow: 0 15px 20px rgba(0,0,0,0.8), inset 0 5px 10px rgba(0,0,0,0.5);
+    transform: perspective(400px) rotateX(15deg);
+}
+.stone-pedestal {
+    width: 120px;
+    height: 160px;
+    background: var(--color-stone-base);
+    border: 4px solid var(--color-stone-dark);
+    border-radius: 4px;
+    box-shadow: 0 20px 30px rgba(0,0,0,0.9), inset 0 0 15px rgba(0,0,0,0.8);
+    transform: perspective(400px) rotateX(10deg);
+}
+
+/* Interação com os Slots */
+.physical-slot {
+    position: relative;
+    z-index: 10;
+}
+
+.item-visual {
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s ease;
+}
+
+.physical-slot:hover .item-visual {
+    transform: translateY(-8px) scale(1.05);
+    filter: drop-shadow(0 15px 10px rgba(0,0,0,0.6)) brightness(1.15);
+}
+
+.physical-slot.selected .item-visual {
+    transform: translateY(-4px) scale(1.02);
+    filter: drop-shadow(0 0 15px var(--color-gold)) brightness(1.2);
+    animation: selectClank 0.3s ease-out;
+}
+@keyframes selectClank {
+    0% { transform: translateY(-8px) scale(1.05); }
+    50% { transform: translateY(2px) scale(0.98); }
+    100% { transform: translateY(-4px) scale(1.02); }
+}
+
+/* Lingote de Cobre Físico */
+.copper-ingot {
+    width: 90px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--color-copper), #d97b54, #8c3b1a);
+    border-radius: 4px;
+    box-shadow: 
+        inset 2px 2px 5px rgba(255,255,255,0.4),
+        inset -2px -2px 8px rgba(0,0,0,0.7),
+        0 8px 12px rgba(0,0,0,0.8);
+    clip-path: polygon(5% 0, 95% 0, 100% 100%, 0% 100%);
+    position: relative;
+}
+.copper-ingot::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 8px; right: 8px; height: 10px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.3), transparent);
+    border-radius: 2px;
+}
+
+/* Molde de Espada Físico */
+.sword-mold {
+    width: 80px;
+    height: 140px;
+    background: var(--color-iron-dark);
+    border: 2px solid var(--color-iron-base);
+    border-radius: 6px;
+    box-shadow: 
+        inset 0 0 15px rgba(0,0,0,0.9),
+        0 10px 20px rgba(0,0,0,0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+.sword-mold::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.05) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+.mold-cutout {
+    width: 24px;
+    height: 100px;
+    background: var(--color-shadow-deep);
+    border-radius: 0 0 50% 50%;
+    box-shadow: inset 0 0 12px rgba(0,0,0,1);
+    position: relative;
+}
+.mold-cutout::after {
+    content: '';
+    position: absolute;
+    top: 25px;
+    left: -12px;
+    width: 48px;
+    height: 12px;
+    background: var(--color-shadow-deep);
+    box-shadow: inset 0 0 12px rgba(0,0,0,1);
+    border-radius: 2px;
+}
+
+/* Dropzone da Fornalha */
+.forge-dropzone {
+    position: absolute;
+    top: 35%; /* Aproximadamente a boca da fornalha após zoom */
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 200px;
+    height: 150px;
+    border-radius: 50%;
+    box-shadow: 0 0 20px rgba(249, 115, 22, 0);
+    transition: box-shadow 0.3s;
+    z-index: 500;
+}
+.forge-dropzone.active {
+    box-shadow: inset 0 0 40px rgba(249, 115, 22, 0.4), 0 0 20px rgba(249, 115, 22, 0.2);
+}
+.forge-dropzone.hover {
+    box-shadow: inset 0 0 60px rgba(249, 115, 22, 0.8), 0 0 30px rgba(249, 115, 22, 0.5);
+}
+
+/* Dragging state */
+.is-dragging {
+    opacity: 0.3 !important;
+}
+.drag-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    /* Copiar os estilos do item visual do cobre */
+    width: 90px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--color-copper), #d97b54, #8c3b1a);
+    border-radius: 4px;
+    box-shadow: 
+        inset 2px 2px 5px rgba(255,255,255,0.4),
+        inset -2px -2px 8px rgba(0,0,0,0.7),
+        0 15px 20px rgba(0,0,0,0.6);
+    clip-path: polygon(5% 0, 95% 0, 100% 100%, 0% 100%);
+    transform: translate(-50%, -50%) scale(1.1);
+}
+.drag-ghost::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 8px; right: 8px; height: 10px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.3), transparent);
+    border-radius: 2px;
+}
+
+/* Aparelho de Aquecimento (Minigame) */
+.heating-apparatus {
+    display: flex;
+    gap: 40px;
+    align-items: center;
+}
+.physical-bellows {
+    width: 140px;
+    height: 100px;
+    position: relative;
+    cursor: var(--cursor-pointer);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s;
+}
+.physical-bellows:active {
+    transform: scaleY(0.7);
+}
+.bellows-top-wood, .bellows-bottom-wood {
+    width: 100%;
+    height: 16px;
+    background: var(--color-wood-dark);
+    border: 2px solid var(--color-wood-black);
+    border-radius: 6px;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.1), 0 4px 6px rgba(0,0,0,0.6);
+}
+.bellows-leather-folds {
+    width: 90%;
+    height: 60px;
+    background: repeating-linear-gradient(
+        0deg,
+        var(--color-leather-dark) 0,
+        var(--color-leather-dark) 10px,
+        var(--color-leather-base) 10px,
+        var(--color-leather-base) 14px
+    );
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+    transition: height 0.1s ease-out;
+}
+.physical-bellows:active .bellows-leather-folds {
+    height: 20px;
+}
+
+/* Termômetro Físico */
+.metal-thermometer {
+    width: 50px;
+    height: 200px;
+    background: var(--color-iron-dark);
+    border: 4px solid var(--color-iron-base);
+    border-radius: 25px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: inset 0 0 15px rgba(0,0,0,0.9), 10px 10px 20px rgba(0,0,0,0.7);
+    padding: 10px 0;
+}
+.thermo-tube {
+    width: 16px;
+    flex-grow: 1;
+    background: rgba(0,0,0,0.6);
+    border-radius: 8px;
+    position: relative;
+    box-shadow: inset 0 0 8px rgba(0,0,0,1);
+    overflow: hidden;
+}
+.thermo-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 10%; /* Dinâmico via JS */
+    background: linear-gradient(to top, #d97b54, var(--color-fire-red), var(--color-fire-yellow));
+    transition: height 0.1s ease-out;
+    box-shadow: 0 0 15px var(--color-fire-red);
+}
+.thermo-sweet-spot {
+    position: absolute;
+    bottom: 60%; /* Posição inicial */
+    height: 20%;
+    left: 0;
+    width: 100%;
+    background: rgba(251, 191, 36, 0.2);
+    border-top: 2px solid var(--color-gold);
+    border-bottom: 2px solid var(--color-gold);
+    z-index: 2;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+    transition: background 0.3s;
+}
+.thermo-sweet-spot.success {
+    background: rgba(251, 191, 36, 0.6);
+    box-shadow: 0 0 20px rgba(251, 191, 36, 1);
+}
+.thermo-bulb {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #d97b54;
+    margin-top: 5px;
+    box-shadow: inset -4px -4px 8px rgba(0,0,0,0.6), 0 0 15px var(--color-fire-red);
+}
+
+/* Molde escondido e revelado */
+#selectable-mold {
+    transform: translateY(20px);
+    opacity: 0.5;
+    filter: brightness(0.5);
+    transition: all 1s ease-out;
+}
+#selectable-mold.revealed {
+    transform: translateY(0);
+    opacity: 1;
+    filter: brightness(1);
+    box-shadow: 0 10px 30px rgba(249, 115, 22, 0.4);
+}
+
+/* Gaveta do Molde */
+.iron-drawer {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translate(0, -50%);
+    width: 180px;
+    height: 220px;
+    background: linear-gradient(135deg, var(--color-iron-dark), var(--color-wood-black));
+    border: 6px solid var(--color-iron-base);
+    border-left: none;
+    border-radius: 0 12px 12px 0;
+    z-index: -1; /* Atrás do board artesanal */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: inset -5px 0 15px rgba(0,0,0,0.8), 15px 15px 30px rgba(0,0,0,0.8);
+    transition: transform 2s cubic-bezier(0.25, 1, 0.3, 1);
+}
+.iron-drawer.open {
+    transform: translate(95%, -50%);
+}
+.drawer-texture {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle, rgba(0,0,0,0) 40%, rgba(0,0,0,0.6) 100%);
+    pointer-events: none;
+}
+
+/* Novos painéis dinâmicos */
+.station-panel.artisanal-board.small-board {
+    min-width: auto;
+    padding: 30px 40px;
+}
+
+.station-panel.artisanal-board.heating-board {
+    min-width: auto;
+    padding: 40px 60px;
+}
+
+.station-panel.artisanal-board.small-board,
+.station-panel.artisanal-board.heating-board {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+/* Nova Lógica do Termômetro */
+.thermo-sweet-spot {
+    position: absolute;
+    bottom: 60%;
+    height: 12%;
+    left: 0;
+    width: 100%;
+    background: rgba(251, 191, 36, 0.15);
+    border-top: 1px solid rgba(251, 191, 36, 0.8);
+    border-bottom: 1px solid rgba(251, 191, 36, 0.8);
+    z-index: 2;
+    box-shadow: inset 0 0 8px rgba(251, 191, 36, 0.3), 0 0 10px rgba(251, 191, 36, 0.5);
+    animation: sweetSpotPulse 2s infinite alternate;
+}
+
+@keyframes sweetSpotPulse {
+    0% { box-shadow: inset 0 0 8px rgba(251, 191, 36, 0.2), 0 0 10px rgba(251, 191, 36, 0.3); opacity: 0.8; }
+    100% { box-shadow: inset 0 0 15px rgba(251, 191, 36, 0.5), 0 0 20px rgba(251, 191, 36, 0.8); opacity: 1; }
+}
+
+.metal-thermometer.victory-glow {
+    box-shadow: inset 0 0 20px #fbbf24, 0 0 40px #fbbf24 !important;
+    border-color: #fbbf24 !important;
+    transition: all 0.5s ease-out;
+}
+
+.metal-thermometer.victory-glow .thermo-fill {
+    background: #fbbf24 !important;
+    box-shadow: 0 0 20px #fbbf24 !important;
+}
+
+/* Feedback Visual da Fornalha (Migrado para furnace-cinematic.css) */
+#station-forge {
+    transition: all 0.5s ease;
+}
+
+/* Lingote invisível dentro da fornalha (só brilha) */
+.forge-inner-chamber .forge-ingot-indicator {
+    /* Use cinematic styles from furnace-cinematic.css */
+    z-index: 5;
+}
+
+.forge-inner-chamber .forge-ingot-indicator.active {
+    opacity: 1;
+}
+
+/* Styles for ingot states moved to furnace-cinematic.css */
+
+.victory-shake {
+    animation: victoryCameraShake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes victoryCameraShake {
+    10%, 90% { transform: translate3d(-1px, 0, 0); }
+    20%, 80% { transform: translate3d(2px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+    40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+/* Moldes - Gaveta */
+.iron-drawer {
+    /* Escondida e desliza quando concluído */
+}
+
+/* Fail descend animation */
+.failure-descend {
+    animation: failCameraDescend 1s ease-in-out;
+}
+@keyframes failCameraDescend {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(5px); }
+    100% { transform: translateY(0); }
+}
+
+/* Urgency State in Forge */
+#station-forge.state-urgency .forge-glow-light {
+    animation: urgencyPulse 0.5s infinite alternate;
+}
+@keyframes urgencyPulse {
+    0% { opacity: 0.5; box-shadow: 0 0 100px 40px rgba(251, 191, 36, 0.2); }
+    100% { opacity: 1; box-shadow: 0 0 150px 60px rgba(249, 115, 22, 0.4); }
+}
+
+/* Hourglass styling */
+.medieval-hourglass {
+    position: relative;
+    width: 60px;
+    height: 140px;
+    display: flex;
+    justify-content: center;
+    border-top: 6px solid var(--color-wood-black);
+    border-bottom: 6px solid var(--color-wood-black);
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--color-wood-base), var(--color-wood-dark));
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.8), 5px 5px 15px rgba(0,0,0,0.6);
+}
+
+.medieval-hourglass::before,
+.medieval-hourglass::after {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 100%;
+    background: linear-gradient(to right, #b08d57, #805a2e);
+    box-shadow: inset 1px 0 2px rgba(255,255,255,0.4), inset -1px 0 2px rgba(0,0,0,0.6);
+    z-index: 3;
+}
+.medieval-hourglass::before { left: 0; }
+.medieval-hourglass::after { right: 0; }
+
+.hourglass-glass {
+    position: relative;
+    width: 44px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 0;
+    z-index: 1;
+}
+
+.hourglass-bulb {
+    width: 44px;
+    height: 55px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.2);
+    z-index: 1;
+}
+
+.hourglass-neck {
+    width: 10px;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.15);
+    border-left: 2px solid rgba(255, 255, 255, 0.3);
+    border-right: 2px solid rgba(255, 255, 255, 0.3);
+    position: relative;
+    z-index: 2;
+    margin-top: -6px;
+    margin-bottom: -6px;
+}
+
+.sand-top {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to top, #d49826, #fcd34d);
+    transform-origin: bottom center;
+}
+
+.sand-bottom {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 0%;
+    background: linear-gradient(to top, #d49826, #fcd34d);
+}
+
+.sand-stream {
+    width: 4px;
+    height: 100%;
+    background: #fcd34d;
+    margin: 0 auto;
+    opacity: 1;
+    box-shadow: 0 0 5px #fcd34d;
+}
+
+.medieval-hourglass.urgency .hourglass-bulb {
+    box-shadow: inset 0 0 15px rgba(255, 0, 0, 0.5);
+    border-color: rgba(255, 100, 100, 0.5);
+}
+
+.medieval-hourglass.urgency .sand-stream {
+    width: 6px;
+    animation: urgentStream 0.1s infinite;
+}
+
+@keyframes urgentStream {
+    0% { transform: translateX(-1px); }
+    100% { transform: translateX(1px); }
+}
+
+.medieval-hourglass.victory .hourglass-bulb {
+    box-shadow: inset 0 0 20px #fbbf24, 0 0 30px #fbbf24;
+    border-color: #fbbf24;
+}
+.medieval-hourglass.victory .sand-stream,
+.medieval-hourglass.victory .sand-top,
+.medieval-hourglass.victory .sand-bottom {
+    background: #fbbf24;
+    box-shadow: 0 0 20px #fbbf24;
+}

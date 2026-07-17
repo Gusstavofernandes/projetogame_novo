@@ -1,0 +1,145 @@
+#game-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* HUD (Heads-Up Display) */
+#hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    padding: 0 var(--spacing-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.4);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+}
+
+.hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.hud-item span:not(.icon) {
+    font-weight: bold;
+    color: var(--color-gold);
+    font-size: 18px;
+}
+
+.hud-item .icon {
+    font-size: 14px;
+    margin-bottom: 2px;
+    opacity: 0.8;
+}
+
+/* Cenário Principal */
+#scene {
+    flex: 1;
+    position: relative;
+    background: radial-gradient(circle at 50% 100%, #2a1a10 0%, #0a0908 70%);
+    border: 8px solid var(--color-stone);
+    margin-top: 60px; /* space for hud */
+    overflow: hidden;
+}
+
+#scene::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    opacity: 0.2;
+    background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), repeating-linear-gradient(45deg, var(--color-stone) 0px, var(--color-stone) 2px, transparent 2px, transparent 10px);
+}
+
+.blacksmith-shop {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+/* Estações de Trabalho (Placeholders visuais por enquanto) */
+.station {
+    position: absolute;
+    background-color: var(--color-stone-light);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--border-radius-md);
+    box-shadow: inset 0 10px 20px rgba(0,0,0,0.5);
+    transition: all var(--transition-fast);
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.station:hover {
+    transform: scale(1.02);
+    border-color: var(--color-gold);
+    background-color: var(--color-wood-light);
+}
+
+#station-forge {
+    bottom: 25%;
+    left: 15%;
+    width: 200px;
+    height: 220px;
+    background: var(--color-stone);
+}
+
+.fire-effect {
+    width: 80%;
+    height: 40px;
+    background: linear-gradient(0deg, var(--color-fire-mid), transparent);
+    filter: blur(4px);
+    position: absolute;
+    bottom: 20px;
+    border-radius: 50%;
+    animation: flicker 1s infinite alternate;
+}
+
+@keyframes flicker {
+    0% { opacity: 0.8; transform: scaleY(1); }
+    100% { opacity: 1; transform: scaleY(1.2); }
+}
+
+#station-anvil {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+#station-anvil:hover {
+    background: transparent;
+    border: none;
+}
+
+#station-grindstone {
+    bottom: 25%;
+    right: 15%;
+    width: 140px;
+    height: 160px;
+    background: var(--color-wood-dark);
+}
+
+/* Camada de Interface Superior */
+#ui-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* Deixa os cliques passarem para o cenário quando vazio */
+    z-index: 200;
+}

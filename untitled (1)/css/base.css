@@ -1,0 +1,43 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --cursor-normal: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="%23e7e5e4" stroke="%231c1917" stroke-width="2"><path d="M3 3l7 18 2.5-7.5L20 11z"/></svg>') 3 3, auto;
+    --cursor-pointer: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="%23fbbf24" stroke="%231c1917" stroke-width="2"><path d="M10 4a2 2 0 0 1 2 2v3.5a2 2 0 0 1 2-1.5 2 2 0 0 1 2 2v.5a2 2 0 0 1 2-1.5 2 2 0 0 1 2 2v6a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-9a2 2 0 0 1 2-2z"/></svg>') 10 4, pointer;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-bg-dark);
+    color: var(--color-text-primary);
+    font-family: var(--font-primary);
+    overflow: hidden; /* Evita scroll indesejado no jogo */
+    user-select: none; /* Previne seleção de texto acidental */
+    cursor: var(--cursor-normal);
+}
+
+.station, .physical-slot, .return-btn, .ui-button, .hud-item {
+    cursor: var(--cursor-pointer);
+}
+
+@keyframes globalRipple {
+    0% { transform: scale(0.5); opacity: 1; }
+    100% { transform: scale(2); opacity: 0; }
+}
+
+ul {
+    list-style: none;
+}
+
+button {
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    outline: none;
+}

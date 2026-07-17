@@ -1,0 +1,174 @@
+/* ==========================================================================
+   OVERLAYS E MENUS DE INTERAÇÃO (ZOOM)
+   ========================================================================== */
+
+#ui-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 500;
+}
+
+#camera-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, transparent 30%, rgba(0,0,0,0.8) 100%);
+    pointer-events: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 1;
+    transition: opacity var(--transition-normal);
+}
+
+#camera-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Botão Voltar */
+.return-btn {
+    position: absolute;
+    top: var(--spacing-lg);
+    left: var(--spacing-lg);
+    background: var(--color-stone-dark);
+    color: var(--color-parchment);
+    border: 2px solid var(--color-iron-base);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border-radius: var(--border-radius-md);
+    font-family: var(--font-primary);
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+    transition: all var(--transition-fast);
+    z-index: 10;
+}
+
+.return-btn:hover {
+    background: var(--color-stone-light);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.7);
+}
+
+/* Painéis de Estação */
+.station-panel {
+    background: var(--color-leather-dark);
+    border: 3px solid var(--color-iron-dark);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-xl);
+    width: 80%;
+    max-width: 600px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.9), inset 0 0 20px rgba(0,0,0,0.5);
+    transform: translateY(0) scale(1);
+    transition: all var(--transition-normal);
+    position: relative;
+    pointer-events: auto;
+}
+
+.station-panel.hidden {
+    display: none;
+}
+
+.panel-title {
+    font-family: var(--font-serif);
+    font-size: 32px;
+    margin-bottom: var(--spacing-lg);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border-bottom: 2px solid rgba(255,255,255,0.1);
+    padding-bottom: var(--spacing-sm);
+}
+
+.text-fire { color: var(--color-fire-orange); text-shadow: 0 0 10px var(--color-fire-red); }
+.text-steel { color: var(--color-steel); text-shadow: 0 0 10px rgba(255,255,255,0.3); }
+.text-wood { color: var(--color-parchment); text-shadow: 0 0 10px rgba(0,0,0,0.8); }
+
+/* Conteúdo Específico */
+.panel-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+/* Fornalha */
+.temperature-gauge {
+    height: 30px;
+    background: var(--color-shadow-deep);
+    border: 2px solid var(--color-iron-base);
+    border-radius: 15px;
+    position: relative;
+    overflow: hidden;
+}
+.gauge-fill {
+    height: 100%;
+    width: 75%;
+    background: linear-gradient(90deg, var(--color-fire-dark), var(--color-fire-red), var(--color-fire-yellow));
+}
+.temp-value {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-weight: bold;
+    color: white;
+    text-shadow: 1px 1px 2px black;
+}
+
+.forge-controls, .tool-selection {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-md);
+}
+
+.ui-button {
+    background: var(--color-wood-dark);
+    color: var(--color-parchment);
+    border: 2px solid var(--color-wood-light);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border-radius: var(--border-radius-sm);
+    cursor: pointer;
+    font-weight: bold;
+    transition: all var(--transition-fast);
+}
+.ui-button:hover, .ui-button.active {
+    background: var(--color-stone-light);
+    border-color: var(--color-gold);
+    color: white;
+}
+
+/* Tooltip Global */
+.tooltip {
+    position: absolute;
+    background: var(--color-shadow-deep);
+    border: 1px solid var(--color-iron-light);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--border-radius-sm);
+    color: var(--color-parchment);
+    pointer-events: none;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.8);
+    transform: translate(15px, 15px); /* Offset do cursor */
+}
+
+.tooltip.hidden {
+    display: none;
+}
+
+.tooltip-title {
+    font-weight: bold;
+    color: var(--color-gold);
+    margin-bottom: 4px;
+}
+.tooltip-desc {
+    font-size: 14px;
+    color: var(--color-text-dim);
+}

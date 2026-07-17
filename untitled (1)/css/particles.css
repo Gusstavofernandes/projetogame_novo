@@ -1,0 +1,44 @@
+/* ==========================================================================
+   PARTÍCULAS E EFEITOS ATMOSFÉRICOS
+   ========================================================================== */
+
+/* Partícula de Faísca (Spark) */
+.particle-spark {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: var(--color-ember);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--color-fire-orange);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 20;
+}
+
+/* Partícula de Fumaça (Smoke) */
+.particle-smoke {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    background: rgba(20, 18, 17, 0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    filter: blur(8px);
+    opacity: 0;
+    z-index: 15;
+}
+
+/* Partícula de Poeira (Dust nas janelas) */
+.particle-dust {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.2);
+    z-index: 90;
+}
+
+/* Animações Keyframes inseridas via JS inline para variação, 
+   mas classes utilitárias ajudam no setup base */

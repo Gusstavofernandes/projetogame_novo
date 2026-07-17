@@ -1,0 +1,145 @@
+/* ==========================================================================
+   AMBIENTE E ARQUITETURA
+   ========================================================================== */
+
+#scene {
+    flex: 1;
+    position: relative;
+    background-color: var(--color-void);
+    overflow: hidden;
+    perspective: 1000px;
+    transform-origin: center center;
+    transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* --------------------------------------------------------------------------
+   CÂMERA (ZOOM)
+   -------------------------------------------------------------------------- */
+#scene.camera-zoom-forge {
+    transform: scale(1.6) translate(10%, 15%);
+}
+#scene.camera-zoom-anvil {
+    transform: scale(1.7) translate(-5%, 5%);
+}
+#scene.camera-zoom-workbench {
+    transform: scale(1.8) translate(-20%, 10%);
+}
+#scene.camera-zoom-door {
+    transform: scale(1.8) translate(25%, 5%);
+}
+
+.layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* Deixa interações passarem por padrão */
+}
+
+/* --------------------------------------------------------------------------
+   CHÃO E PAREDE (FUNDO)
+   -------------------------------------------------------------------------- */
+.walls {
+    z-index: 1;
+}
+
+.stone-texture {
+    width: 100%;
+    height: 60%; /* Parede ocupa os 60% superiores */
+    background: 
+        radial-gradient(circle at 50% 50%, transparent 20%, var(--color-shadow-deep) 100%),
+        repeating-linear-gradient(
+            45deg,
+            var(--color-stone-base) 0px,
+            var(--color-stone-base) 20px,
+            var(--color-stone-dark) 20px,
+            var(--color-stone-dark) 24px
+        ),
+        repeating-linear-gradient(
+            -45deg,
+            var(--color-stone-base) 0px,
+            var(--color-stone-base) 30px,
+            var(--color-stone-dark) 30px,
+            var(--color-stone-dark) 34px
+        );
+    background-blend-mode: multiply;
+    border-bottom: 8px solid var(--color-wood-black); /* Rodapé da parede */
+    box-shadow: inset 0 -30px 40px rgba(0,0,0,0.8);
+}
+
+.floor {
+    z-index: 1;
+    top: 60%;
+    height: 40%;
+}
+
+.wood-planks {
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-wood-base);
+    background-image: 
+        linear-gradient(90deg, rgba(0,0,0,0.3) 2px, transparent 2px),
+        linear-gradient(rgba(0,0,0,0.1) 1px, transparent 1px);
+    background-size: 80px 100%, 100% 20px;
+    transform: perspective(600px) rotateX(40deg);
+    transform-origin: top;
+    box-shadow: inset 0 50px 100px rgba(0,0,0,0.9);
+}
+
+/* --------------------------------------------------------------------------
+   ESTRUTURA (VIGAS E PILARES)
+   -------------------------------------------------------------------------- */
+.architecture {
+    z-index: 5;
+}
+
+.beam.horizontal-top {
+    position: absolute;
+    top: -10px;
+    width: 100%;
+    height: 60px;
+    background: linear-gradient(to bottom, var(--color-wood-black), var(--color-wood-dark));
+    border-bottom: 2px solid rgba(255,255,255,0.05);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+}
+
+.pillar {
+    position: absolute;
+    top: 0;
+    width: 50px;
+    height: 100%;
+    background: linear-gradient(to right, var(--color-wood-black), var(--color-wood-base) 20%, var(--color-wood-dark) 80%, var(--color-wood-black));
+    box-shadow: 15px 0 30px rgba(0,0,0,0.7);
+}
+
+.pillar.left { left: 10%; }
+.pillar.right { right: 10%; box-shadow: -15px 0 30px rgba(0,0,0,0.7); }
+
+/* --------------------------------------------------------------------------
+   ILUMINAÇÃO DO AMBIENTE
+   -------------------------------------------------------------------------- */
+.window-light {
+    position: absolute;
+    top: -50px;
+    width: 150px;
+    height: 400px;
+    background: linear-gradient(180deg, rgba(138, 150, 163, 0.15) 0%, transparent 100%);
+    transform: skewX(-20deg);
+    filter: blur(8px);
+    pointer-events: none;
+}
+
+#window-1 { left: 20%; }
+#window-2 { right: 30%; }
+
+.atmosphere {
+    z-index: 100;
+}
+
+.vignette-darkness {
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 40% 70%, transparent 20%, rgba(0,0,0,0.6) 70%, rgba(0,0,0,0.95) 100%);
+    pointer-events: none;
+}

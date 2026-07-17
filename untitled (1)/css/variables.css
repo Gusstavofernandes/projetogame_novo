@@ -1,0 +1,70 @@
+:root {
+    /* Paleta - Tema Medieval / Fantasia Sombria Realista */
+    
+    /* Backgrounds e Sombras */
+    --color-void: #050404;
+    --color-shadow-deep: #0a0908;
+    --color-shadow-mid: #141211;
+    
+    /* Pedras (Paredes, Fornalha) */
+    --color-stone-dark: #1c1917;
+    --color-stone-base: #292524;
+    --color-stone-light: #44403c;
+    --color-stone-highlight: #57534e;
+    
+    /* Madeiras (Chão, Vigas, Móveis) */
+    --color-wood-black: #1a100c;
+    --color-wood-dark: #2d1a11;
+    --color-wood-base: #3f2516;
+    --color-wood-light: #5c3a21;
+    --color-wood-worn: #7a5033;
+    
+    /* Metais Frios (Bigorna, Ferramentas) */
+    --color-iron-dark: #1f2326;
+    --color-iron-base: #363c42;
+    --color-iron-light: #525a61;
+    --color-steel: #8a96a3;
+    --color-bronze: #8c5a35;
+    --color-copper: #b85c37;
+    
+    /* Fogo e Calor (Fornalha, Metal Quente, Tochas) */
+    --color-fire-core: #ffedd5;
+    --color-fire-yellow: #fde047;
+    --color-fire-orange: #f97316;
+    --color-fire-red: #dc2626;
+    --color-fire-dark: #7f1d1d;
+    --color-ember: #ff4d00;
+    
+    /* Materiais UI (Couro, Pergaminho, Ouro) */
+    --color-leather-dark: #2c1a0f;
+    --color-leather-base: #4a2c18;
+    --color-parchment: #e6d5b8;
+    --color-gold: #fbbf24;
+    --color-gold-dark: #b45309;
+    
+    /* Textos */
+    --color-text-primary: #e7e5e4;
+    --color-text-dim: rgba(231, 229, 228, 0.6);
+    --color-text-dark: #1c1917;
+
+    /* Tipografia */
+    --font-primary: 'Helvetica Neue', Arial, sans-serif;
+    --font-serif: 'Georgia', serif;
+    
+    /* Espaçamentos */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+    
+    /* Bordas e UI */
+    --border-radius-sm: 2px;
+    --border-radius-md: 4px;
+    --border-radius-lg: 8px;
+
+    /* Transições */
+    --transition-fast: 0.15s ease-out;
+    --transition-normal: 0.3s ease-in-out;
+    --transition-slow: 0.6s ease-in-out;
+}

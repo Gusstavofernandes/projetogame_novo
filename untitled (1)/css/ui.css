@@ -1,0 +1,147 @@
+/* ==========================================================================
+   INTERFACE IMERSIVA (HUD)
+   ========================================================================== */
+
+.immersive-ui {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: var(--spacing-md) var(--spacing-xl);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    z-index: 200;
+    pointer-events: none; /* Apenas painéis clicáveis */
+}
+
+.hud-panel {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-lg);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.6);
+}
+
+/* Material: Couro com Bordas de Metal */
+.leather-metal {
+    background: var(--color-leather-dark);
+    background-image: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.4) 100%);
+    border: 2px solid var(--color-iron-base);
+    border-radius: var(--border-radius-sm);
+    box-shadow: 
+        inset 0 0 10px rgba(0,0,0,0.8),
+        0 4px 6px rgba(0,0,0,0.5);
+    position: relative;
+}
+
+/* Rebites nos cantos */
+.leather-metal::before, .leather-metal::after {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: var(--color-iron-light);
+    border-radius: 50%;
+    box-shadow: inset -1px -1px 2px rgba(0,0,0,0.8);
+}
+.leather-metal::before { top: 4px; left: 4px; }
+.leather-metal::after { bottom: 4px; right: 4px; }
+
+/* Material: Madeira Entalhada (Placa Central) */
+.wood-carved {
+    background: var(--color-wood-dark);
+    border-top: 2px solid var(--color-wood-light);
+    border-bottom: 3px solid var(--color-wood-black);
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-md) var(--spacing-xl);
+    transform: translateY(-5px); /* Efeito de pendurado */
+    position: relative;
+}
+/* Alças de Couro Pendurando a Placa */
+.wood-carved::before, .wood-carved::after {
+    content: '';
+    position: absolute;
+    top: -20px;
+    width: 12px;
+    height: 30px;
+    background: var(--color-leather-base);
+    border-left: 1px solid rgba(255,255,255,0.1);
+    border-right: 2px solid rgba(0,0,0,0.8);
+    z-index: -1;
+}
+.wood-carved::before { left: 20px; }
+.wood-carved::after { right: 20px; }
+
+/* Itens Internos */
+.hud-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-sm);
+    cursor: help;
+}
+
+.hud-item span:not(.icon) {
+    font-family: var(--font-serif);
+    font-weight: bold;
+    color: var(--color-parchment);
+    font-size: 22px;
+    text-shadow: 1px 2px 2px rgba(0,0,0,0.8);
+}
+
+.date-time span:not(.icon) {
+    font-size: 18px;
+    letter-spacing: 1px;
+    color: var(--color-gold);
+}
+
+/* Ícones customizados via CSS */
+.icon {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.resource-gold {
+    background: radial-gradient(circle at 30% 30%, var(--color-gold) 0%, var(--color-gold-dark) 100%);
+    border: 1px solid #fff;
+}
+
+.resource-rep {
+    background: radial-gradient(circle at 30% 30%, #3498db 0%, #2980b9 100%);
+    border: 1px solid #fff;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    border-radius: 0;
+}
+
+.resource-energy {
+    background: radial-gradient(circle at 30% 30%, #2ecc71 0%, #27ae60 100%);
+}
+
+.resource-calendar {
+    background: radial-gradient(circle at 30% 30%, #e74c3c 0%, #c0392b 100%);
+    border-radius: 4px;
+}
+
+/* Barra de Energia */
+.energy-bar-container {
+    width: 120px;
+    height: 12px;
+    background: var(--color-shadow-deep);
+    border: 2px solid var(--color-iron-base);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-left: 8px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.8);
+}
+
+.energy-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #27ae60, #2ecc71);
+    box-shadow: inset 0 2px 2px rgba(255,255,255,0.4);
+    transition: width var(--transition-normal);
+}
